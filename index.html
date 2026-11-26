@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tarik Tambang Buah &amp; Angka — Game Edukasi TK &amp; PAUD</title>
+
+  <!-- Meta Tag PWA & Kompatibilitas HP / Tablet / Laptop Standalone -->
+  <meta name="description" content="Game edukasi tarik tambang berhitung buah dan angka bergaya Duolingo untuk 2 siswa TK & PAUD" />
+  <meta name="theme-color" content="#58CC02" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tarik Tambang TK" />
+
+  <!-- Ikon & Manifest Dinamis PWA -->
+  <link id="appFavicon" rel="icon" type="image/png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" />
+  <link id="dynamicManifest" rel="manifest" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Nunito (Tipografi Khas Duolingo yang Bulat, Tebal, & Ramah Anak) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Palet Warna Resmi Duolingo Design System */
+      --duo-green: #58CC02;
+      --duo-green-dark: #58A700;
+      --duo-green-light: #D7FFB8;
+
+      --duo-blue: #1CB0F6;
+      --duo-blue-dark: #1899D6;
+      --duo-blue-light: #DDF4FF;
+
+      --duo-red: #FF4B4B;
+      --duo-red-dark: #EA2B2B;
+      --duo-red-light: #FFDFE0;
+
+      --duo-gold: #FFC800;
+      --duo-gold-dark: #E5A400;
+      --duo-gold-light: #FFF5CC;
+
+      --duo-orange: #FF9600;
+      --duo-orange-dark: #CC7800;
+      --duo-orange-light: #FFF0D6;
+
+      --duo-purple: #CE82FF;
+      --duo-purple-dark: #A560E8;
+
+      --duo-eel: #3C3C3C;
+      --duo-wolf: #777777;
+      --duo-hare: #AFAFAF;
+      --duo-swan: #E5E5E5;
+      --duo-snow: #F7F7F7;
+      --duo-white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--duo-snow);
+      color: var(--duo-eel);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================================
+       KOMPONEN TOMBOL TAKTIL 3D ("JUICY" BUTTONS) KHAS DUOLINGO
+       ===================================================================== */
+    .duo-btn {
+      position: relative;
+      border-radius: 16px;
+      border: 2px solid var(--btn-border, #E5E5E5);
+      box-shadow: 0 4px 0 var(--btn-shadow, #E5E5E5);
+      background-color: var(--btn-bg, #FFFFFF);
+      color: var(--btn-color, #3C3C3C);
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: transform 75ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  box-shadow 75ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  background-color 120ms ease,
+                  border-color 120ms ease;
+    }
+
+    @media (min-width: 640px) {
+      .duo-btn {
+        border-radius: 18px;
+        box-shadow: 0 5px 0 var(--btn-shadow, #E5E5E5);
+      }
+    }
+
+    .duo-btn:hover:not(:disabled) {
+      filter: brightness(1.03);
+    }
+
+    .duo-btn:active:not(:disabled),
+    .duo-btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--btn-shadow, #E5E5E5);
+      filter: brightness(0.97);
+    }
+
+    .duo-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Area Bermain Multi-Touch: Cegah Browser Mencegat Sentuhan Kedua sebagai Zoom/Scroll */
+    .duo-touch-zone,
+    .duo-touch-zone * {
+      touch-action: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+
+    /* Lencana Pintasan Keyboard: Tampil Halus di Laptop/PC, Tersembunyi di Layar Sentuh HP/Tablet */
+    .kbd-hint {
+      display: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .kbd-hint {
+        display: inline-block;
+      }
+    }
+
+    /* Varian Warna Tombol 3D */
+    .duo-btn-green {
+      --btn-bg: #58CC02;
+      --btn-border: #58CC02;
+      --btn-shadow: #58A700;
+      --btn-color: #FFFFFF;
+    }
+
+    .duo-btn-blue {
+      --btn-bg: #1CB0F6;
+      --btn-border: #1CB0F6;
+      --btn-shadow: #1899D6;
+      --btn-color: #FFFFFF;
+    }
+
+    .duo-btn-red {
+      --btn-bg: #FF4B4B;
+      --btn-border: #FF4B4B;
+      --btn-shadow: #EA2B2B;
+      --btn-color: #FFFFFF;
+    }
+
+    .duo-btn-gold {
+      --btn-bg: #FFC800;
+      --btn-border: #FFC800;
+      --btn-shadow: #E5A400;
+      --btn-color: #3C3C3C;
+    }
+
+    .duo-btn-white {
+      --btn-bg: #FFFFFF;
+      --btn-border: #E5E5E5;
+      --btn-shadow: #E5E5E5;
+      --btn-color: #3C3C3C;
+    }
+
+    .duo-btn-ghost {
+      --btn-bg: #F7F7F7;
+      --btn-border: #E5E5E5;
+      --btn-shadow: #DCDCDC;
+      --btn-color: #777777;
+    }
+
+    /* Kartu Opsi Terpilih pada Layar Pengaturan */
+    .duo-card-selected-green {
+      --btn-bg: #D7FFB8;
+      --btn-border: #58CC02;
+      --btn-shadow: #58A700;
+      --btn-color: #2B5900;
+    }
+
+    .duo-card-selected-blue {
+      --btn-bg: #DDF4FF;
+      --btn-border: #1CB0F6;
+      --btn-shadow: #1899D6;
+      --btn-color: #0B4F71;
+    }
+
+    .duo-card-selected-gold {
+      --btn-bg: #FFF5CC;
+      --btn-border: #FFC800;
+      --btn-shadow: #E5A400;
+      --btn-color: #664D00;
+    }
+
+    .duo-card-selected-purple {
+      --btn-bg: #F3E5FF;
+      --btn-border: #CE82FF;
+      --btn-shadow: #A560E8;
+      --btn-color: #4C1D7A;
+    }
+
+    .duo-card-selected-orange {
+      --btn-bg: #FFF0D6;
+      --btn-border: #FF9600;
+      --btn-shadow: #CC7800;
+      --btn-color: #7A4400;
+    }
+
+    /* Kartu Kontainer Gaya Duolingo */
+    .duo-surface {
+      background-color: #FFFFFF;
+      border: 2px solid #E5E5E5;
+      box-shadow: 0 4px 0 #E5E5E5;
+      border-radius: 22px;
+    }
+
+    /* Item Buah Interaktif Sentuh untuk Berhitung */
+    .fruit-item-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 120ms ease;
+    }
+
+    .fruit-item-btn.is-counted {
+      transform: scale(1.1);
+      filter: drop-shadow(0 4px 8px rgba(88, 204, 2, 0.32));
+    }
+
+    /* =====================================================================
+       ANIMASI MIKRO INTERAKTIF & GELOMBANG EQUALIZER MUSIK
+       ===================================================================== */
+    @keyframes duoPopIn {
+      0% { transform: scale(0.84); opacity: 0.35; }
+      65% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-duo-pop {
+      animation: duoPopIn 240ms cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+    }
+
+    @keyframes fruitBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.24) rotate(-6deg); }
+      75% { transform: scale(0.96) rotate(4deg); }
+      100% { transform: scale(1.08) rotate(0deg); }
+    }
+    .animate-fruit-bounce {
+      animation: fruitBounce 280ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    }
+
+    @keyframes duoShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-8px); }
+      36% { transform: translateX(8px); }
+      54% { transform: translateX(-5px); }
+      72% { transform: translateX(5px); }
+      90% { transform: translateX(-2px); }
+    }
+    .animate-duo-shake {
+      animation: duoShake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes streakPulse {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.1) rotate(2deg); }
+    }
+    .animate-streak {
+      animation: streakPulse 700ms ease-in-out infinite;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float-bob {
+      animation: floatBob 2.6s ease-in-out infinite;
+    }
+
+    @keyframes eqBarBounce {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBarBounce 0.65s ease-in-out infinite;
+    }
+    .eq-bar-2 { animation-delay: 0.18s; }
+    .eq-bar-3 { animation-delay: 0.34s; }
+
+    #arenaCanvas, #confettiCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F7F7F7] text-[#3C3C3C]">
+
+  <!-- ===================================================================== -->
+  <!-- 1. LAYAR PENGATURAN KELAS TK & PAUD (DUOLINGO LESSON SETUP SCREEN)    -->
+  <!-- ===================================================================== -->
+  <div id="setupScreen" class="min-h-screen flex flex-col">
+    
+    <!-- Top Navbar 1 Baris Bersih & Responsif (HP 360px s.d. Laptop/Smartboard) -->
+    <nav class="bg-white border-b-2 border-[#E5E5E5] px-2.5 sm:px-6 h-16 flex items-center justify-between gap-2 sticky top-0 z-30">
+      
+      <!-- Kiri: Ikon Logo Apel & Bendera + Judul -->
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#58CC02] border-b-[3px] border-[#58A700] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+            <line x1="4" y1="22" x2="4" y2="15"></line>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-black text-sm sm:text-xl tracking-tight text-[#3C3C3C] whitespace-nowrap">
+            Tarik Tambang
+          </span>
+          <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-lg bg-[#D7FFB8] text-[#58A700] font-extrabold text-xs uppercase tracking-wider shrink-0">
+            TK &amp; PAUD
+          </span>
+        </div>
+      </div>
+
+      <!-- Kanan: Deretan 3 Tombol Taktil 3D Seragam -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        
+        <!-- 1. Tombol Toggle Musik Latar (BGM) -->
+        <button
+          id="btnToggleBgm"
+          type="button"
+          title="Musik Latar (BGM)"
+          aria-label="Musik Latar"
+          class="duo-btn duo-card-selected-blue h-10 w-10 md:w-auto md:px-3 flex items-center justify-center gap-1.5 font-extrabold text-xs shrink-0"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span id="bgmWaveBars" class="flex items-end gap-[2px] h-3 shrink-0" aria-hidden="true">
+            <span class="w-[2.5px] h-3 bg-current rounded-full eq-bar"></span>
+            <span class="w-[2.5px] h-3 bg-current rounded-full eq-bar eq-bar-2"></span>
+            <span class="w-[2.5px] h-3 bg-current rounded-full eq-bar eq-bar-3"></span>
+          </span>
+          <span class="hidden md:inline">Musik</span>
+        </button>
+
+        <!-- 2. Tombol Toggle Efek Suara (SFX) -->
+        <button
+          id="btnToggleSfx"
+          type="button"
+          title="Efek Suara (SFX)"
+          aria-label="Efek Suara"
+          class="duo-btn duo-btn-white h-10 w-10 lg:w-auto lg:px-3 flex items-center justify-center gap-1.5 font-extrabold text-xs text-[#1CB0F6] shrink-0"
+        >
+          <svg id="sfxIconSetup" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span class="hidden lg:inline text-[#3C3C3C]">Suara</span>
+        </button>
+
+        <!-- 3. Tombol 'Instal App' Proporsional (HP & Laptop) -->
+        <button
+          id="btnInstallApp"
+          type="button"
+          class="duo-btn duo-btn-blue h-10 px-2.5 sm:px-3.5 flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="btnInstallAppLabel">Instal App</span>
+        </button>
+
+      </div>
+    </nav>
+
+    <!-- Konten Pengaturan Terpusat -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8">
+      
+      <!-- Judul Halaman Ramah TK & PAUD -->
+      <div class="text-center mb-5 sm:mb-7">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF5CC] border-2 border-[#FFC800] text-[#7A5900] font-black text-xs uppercase tracking-wider mb-2">
+          <span>🍎 Edisi Ceria TK &amp; PAUD</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black text-[#3C3C3C] tracking-tight">
+          Tarik Tambang Buah &amp; Angka
+        </h1>
+        <p class="text-[#777777] font-bold text-xs sm:text-base mt-1">
+          Ayo hitung buah segar dan angka bersama teman — pilih permainan lalu mulai!
+        </p>
+      </div>
+
+      <div class="space-y-4 sm:space-y-5">
+        
+        <!-- BAGIAN 1: PROFIL & NAMA KEDUA TIM MASKOT -->
+        <section class="duo-surface p-4 sm:p-6">
+          <h2 class="text-xs font-black uppercase tracking-widest text-[#AFAFAF] mb-3.5">
+            1. Nama Pemain / Kelompok
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+            
+            <!-- Kartu Tim Merah (Foxy si Rubah Merah) -->
+            <div class="rounded-2xl border-2 border-[#FF9696] bg-[#FFDFE0]/45 p-3.5 flex items-center gap-3.5">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FF4B4B] border-b-4 border-[#EA2B2B] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                <svg viewBox="0 0 80 80" class="w-full h-full">
+                  <polygon points="16,32 12,8 34,20" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+                  <polygon points="64,32 68,8 46,20" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+                  <polygon points="19,28 17,14 29,21" fill="#FFD1D1"/>
+                  <polygon points="61,28 63,14 51,21" fill="#FFD1D1"/>
+                  <ellipse cx="40" cy="44" rx="26" ry="22" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5"/>
+                  <path d="M15 44 C22 44, 30 50, 40 65 C24 65, 15 56, 15 44 Z" fill="#FFFFFF"/>
+                  <path d="M65 44 C58 44, 50 50, 40 65 C56 65, 65 56, 65 44 Z" fill="#FFFFFF"/>
+                  <circle cx="30" cy="40" r="4.5" fill="#2B2B2B"/>
+                  <circle cx="50" cy="40" r="4.5" fill="#2B2B2B"/>
+                  <circle cx="31.5" cy="38.5" r="1.6" fill="#FFFFFF"/>
+                  <circle cx="51.5" cy="38.5" r="1.6" fill="#FFFFFF"/>
+                  <ellipse cx="40" cy="51" rx="4.5" ry="3.2" fill="#2B2B2B"/>
+                  <path d="M34 57 Q40 62 46 57" fill="none" stroke="#2B2B2B" stroke-width="2.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <label for="inputRedName" class="block text-xs font-black uppercase tracking-wider text-[#EA2B2B] mb-1">
+                  Tim Kiri • Foxy Merah
+                </label>
+                <input
+                  id="inputRedName"
+                  type="text"
+                  maxlength="14"
+                  value="Tim Merah"
+                  placeholder="Nama Anak 1"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-[#E5E5E5] focus:border-[#FF4B4B] focus:outline-none font-extrabold text-[#3C3C3C] text-base transition"
+                />
+              </div>
+            </div>
+
+            <!-- Kartu Tim Biru (Bubu si Beruang Biru) -->
+            <div class="rounded-2xl border-2 border-[#84D8FF] bg-[#DDF4FF]/55 p-3.5 flex items-center gap-3.5">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#1CB0F6] border-b-4 border-[#1899D6] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                <svg viewBox="0 0 80 80" class="w-full h-full">
+                  <circle cx="20" cy="22" r="10" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="3.5"/>
+                  <circle cx="60" cy="22" r="10" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="3.5"/>
+                  <circle cx="20" cy="22" r="5" fill="#BAE6FD"/>
+                  <circle cx="60" cy="22" r="5" fill="#BAE6FD"/>
+                  <ellipse cx="40" cy="44" rx="26" ry="22" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="3.5"/>
+                  <ellipse cx="40" cy="52" rx="13" ry="10" fill="#E0F2FE"/>
+                  <circle cx="29" cy="39" r="4.5" fill="#2B2B2B"/>
+                  <circle cx="51" cy="39" r="4.5" fill="#2B2B2B"/>
+                  <circle cx="30.5" cy="37.5" r="1.6" fill="#FFFFFF"/>
+                  <circle cx="52.5" cy="37.5" r="1.6" fill="#FFFFFF"/>
+                  <ellipse cx="40" cy="48" rx="4.8" ry="3.2" fill="#0C4A6E"/>
+                  <path d="M34 55 Q40 60 46 55" fill="none" stroke="#0C4A6E" stroke-width="2.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <label for="inputBlueName" class="block text-xs font-black uppercase tracking-wider text-[#1899D6] mb-1">
+                  Tim Kanan • Bubu Biru
+                </label>
+                <input
+                  id="inputBlueName"
+                  type="text"
+                  maxlength="14"
+                  value="Tim Biru"
+                  placeholder="Nama Anak 2"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-[#E5E5E5] focus:border-[#1CB0F6] focus:outline-none font-extrabold text-[#3C3C3C] text-base transition"
+                />
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- BAGIAN 2: KELOMPOK USIA TK & PAUD -->
+        <section class="duo-surface p-4 sm:p-6">
+          <h2 class="text-xs font-black uppercase tracking-widest text-[#AFAFAF] mb-3.5">
+            2. Kelompok Usia Anak
+          </h2>
+          <div id="levelGroup" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            
+            <button type="button" data-value="kb" class="level-btn duo-btn duo-card-selected-green p-3.5 sm:p-4 text-left">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-black text-base sm:text-lg">KB / PAUD</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#58CC02] text-white font-extrabold text-xs">3–4 Thn</span>
+              </div>
+              <p class="text-xs font-bold opacity-85">Berhitung ceria angka 1 sampai 5</p>
+            </button>
+
+            <button type="button" data-value="tka" class="level-btn duo-btn duo-btn-white p-3.5 sm:p-4 text-left">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-black text-base sm:text-lg">TK A</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#1CB0F6] text-white font-extrabold text-xs">4–5 Thn</span>
+              </div>
+              <p class="text-xs font-bold text-[#777777]">Berhitung &amp; operasi angka 1 sampai 8</p>
+            </button>
+
+            <button type="button" data-value="tkb" class="level-btn duo-btn duo-btn-white p-3.5 sm:p-4 text-left">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-black text-base sm:text-lg">TK B</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#CE82FF] text-white font-extrabold text-xs">5–6 Thn</span>
+              </div>
+              <p class="text-xs font-bold text-[#777777]">Siap masuk SD: angka 1 sampai 10</p>
+            </button>
+
+          </div>
+        </section>
+
+        <!-- BAGIAN 3: PILIH JENIS PERMAINAN BUAH & ANGKA -->
+        <section class="duo-surface p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <h2 class="text-xs font-black uppercase tracking-widest text-[#AFAFAF]">
+              3. Pilih Permainan Edukasi
+            </h2>
+            <span class="text-xs font-extrabold text-[#58A700] bg-[#D7FFB8] px-2.5 py-0.5 rounded-lg">
+              Ikon Buah Besar &amp; Ramah TK
+            </span>
+          </div>
+
+          <div id="gameTypeGroup" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            
+            <!-- 1. Tebak Jumlah Buah -->
+            <button type="button" data-mode="tebak" class="mode-card-btn duo-btn duo-card-selected-green p-3.5 text-left flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl sm:text-3xl leading-none">🍎</span>
+                <span class="px-2 py-0.5 rounded-lg bg-[#58CC02] text-white font-black text-[10px] uppercase">Populer</span>
+              </div>
+              <div>
+                <div class="font-black text-sm sm:text-base">Tebak Buah</div>
+                <p class="text-[11px] sm:text-xs font-bold opacity-80">Hitung jumlah apel &amp; buah segar</p>
+              </div>
+            </button>
+
+            <!-- 2. Cari Buah di Keranjang Campur -->
+            <button type="button" data-mode="cari" class="mode-card-btn duo-btn duo-btn-white p-3.5 text-left flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl sm:text-3xl leading-none">🍓</span>
+                <span class="px-2 py-0.5 rounded-lg bg-[#FFF5CC] text-[#7A5900] font-black text-[10px] uppercase">Fokus</span>
+              </div>
+              <div>
+                <div class="font-black text-sm sm:text-base">Cari Buah</div>
+                <p class="text-[11px] sm:text-xs font-bold text-[#777777]">Hitung 1 jenis buah di keranjang</p>
+              </div>
+            </button>
+
+            <!-- 3. Tambah Buah (+) -->
+            <button type="button" data-mode="tambah_buah" class="mode-card-btn duo-btn duo-btn-white p-3.5 text-left flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl sm:text-3xl leading-none">🍌</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#D7FFB8] text-[#2B5900] font-black text-xs">+</span>
+              </div>
+              <div>
+                <div class="font-black text-sm sm:text-base">Tambah Buah (+)</div>
+                <p class="text-[11px] sm:text-xs font-bold text-[#777777]">Gabungkan 2 kelompok buah</p>
+              </div>
+            </button>
+
+            <!-- 4. Kurang Buah (−) -->
+            <button type="button" data-mode="kurang_buah" class="mode-card-btn duo-btn duo-btn-white p-3.5 text-left flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl sm:text-3xl leading-none">🍊</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#FFF0D6] text-[#CC7800] font-black text-xs">−</span>
+              </div>
+              <div>
+                <div class="font-black text-sm sm:text-base">Kurang Buah (−)</div>
+                <p class="text-[11px] sm:text-xs font-bold text-[#777777]">Pengurangan 2 kelompok buah</p>
+              </div>
+            </button>
+
+            <!-- 5. Angka Ceria (+ dan −) -->
+            <button type="button" data-mode="angka" class="mode-card-btn duo-btn duo-btn-white p-3.5 text-left flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl sm:text-3xl leading-none">🔢</span>
+                <span class="px-2 py-0.5 rounded-lg bg-[#DDF4FF] text-[#1899D6] font-black text-xs">+ &amp; −</span>
+              </div>
+              <div>
+                <div class="font-black text-sm sm:text-base">Angka Ceria</div>
+                <p class="text-[11px] sm:text-xs font-bold text-[#777777]">Tambah &amp; kurang angka warna</p>
+              </div>
+            </button>
+
+            <!-- 6. Campuran Semua -->
+            <button type="button" data-mode="campuran" class="mode-card-btn duo-btn duo-btn-white p-3.5 text-left flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl sm:text-3xl leading-none">🌈</span>
+                <span class="px-2 py-0.5 rounded-lg bg-[#F3E5FF] text-[#7E22CE] font-black text-[10px] uppercase">Semua</span>
+              </div>
+              <div>
+                <div class="font-black text-sm sm:text-base">Campuran Seru</div>
+                <p class="text-[11px] sm:text-xs font-bold text-[#777777]">Semua permainan bergantian</p>
+              </div>
+            </button>
+
+          </div>
+        </section>
+
+        <!-- BAGIAN 4: TARGET MENANG & OPSI TIMER -->
+        <section class="duo-surface p-4 sm:p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <h2 class="text-xs font-black uppercase tracking-widest text-[#AFAFAF] mb-2.5">
+                4. Target Langkah Menang
+              </h2>
+              <div id="targetGroup" class="grid grid-cols-3 gap-2">
+                <button type="button" data-value="5" class="target-btn duo-btn duo-card-selected-gold py-3 px-2 font-extrabold text-xs sm:text-sm">
+                  5 Langkah
+                </button>
+                <button type="button" data-value="7" class="target-btn duo-btn duo-btn-white py-3 px-2 font-extrabold text-xs sm:text-sm">
+                  7 Langkah
+                </button>
+                <button type="button" data-value="10" class="target-btn duo-btn duo-btn-white py-3 px-2 font-extrabold text-xs sm:text-sm">
+                  10 Langkah
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="text-xs font-black uppercase tracking-widest text-[#AFAFAF] mb-2.5">
+                5. Opsi Waktu
+              </h2>
+              <div id="timerGroup" class="grid grid-cols-3 gap-2">
+                <button type="button" data-value="0" class="timer-btn duo-btn duo-card-selected-green py-3 px-2 font-extrabold text-xs sm:text-sm">
+                  Santai
+                </button>
+                <button type="button" data-value="60" class="timer-btn duo-btn duo-btn-white py-3 px-2 font-extrabold text-xs sm:text-sm">
+                  60 Detik
+                </button>
+                <button type="button" data-value="90" class="timer-btn duo-btn duo-btn-white py-3 px-2 font-extrabold text-xs sm:text-sm">
+                  90 Detik
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TOMBOL AKSI UTAMA: MULAI BERMAIN -->
+        <div class="pt-1 pb-6">
+          <button
+            id="btnStartMatch"
+            type="button"
+            class="duo-btn duo-btn-green w-full py-4 sm:py-5 px-6 text-lg sm:text-2xl font-black tracking-wider uppercase flex items-center justify-center gap-3"
+          >
+            <span>MULAI BERMAIN</span>
+            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. ARENA BERMAIN SPLIT-SCREEN SIMETRIS (GAMEPLAY SCREEN)              -->
+  <!-- ===================================================================== -->
+  <div id="gameScreen" class="duo-touch-zone hidden h-[100dvh] w-screen overflow-hidden flex flex-col bg-[#F7F7F7]">
+    
+    <!-- BAGIAN ATAS (~29% TINGGI LAYAR): ARENA TARIK TAMBANG + HUD BERSIH -->
+    <section class="relative w-full h-[28%] sm:h-[31%] min-h-[155px] max-h-[270px] bg-[#DDF4FF] border-b-4 border-[#E5E5E5] shrink-0 overflow-hidden">
+      
+      <!-- Canvas Arena Vektor Maskot -->
+      <canvas id="arenaCanvas"></canvas>
+
+      <!-- HUD Mengambang Atas (Kontrol & Indikator Posisi Tali) -->
+      <div class="absolute top-2 left-2 right-2 sm:top-2.5 sm:left-3 sm:right-3 flex items-center justify-between gap-1.5 pointer-events-none z-10">
+        
+        <!-- Kiri: Tombol Keluar ke Pengaturan -->
+        <div class="flex items-center gap-1.5 pointer-events-auto shrink-0">
+          <button
+            id="btnPauseSetup"
+            type="button"
+            title="Ubah Pengaturan"
+            class="duo-btn duo-btn-white h-9 sm:h-10 px-2.5 sm:px-3.5 flex items-center gap-1.5 font-extrabold text-xs sm:text-sm text-[#777777]"
+          >
+            <svg class="w-4 h-4 text-[#777777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+
+          <span id="hudModeBadge" class="hidden lg:inline-block px-3 py-1.5 rounded-xl bg-white/90 border-2 border-[#E5E5E5] text-xs font-extrabold text-[#777777]">
+            KB • TEBAK BUAH
+          </span>
+        </div>
+
+        <!-- Tengah: Bilah Progres Tarikan Tali & Timer -->
+        <div class="flex items-center gap-1.5 sm:gap-2 bg-white/95 border-2 border-[#E5E5E5] shadow-sm px-2.5 sm:px-3 py-1.5 rounded-2xl">
+          <div class="flex items-center gap-1 font-black text-xs sm:text-sm text-[#FF4B4B]">
+            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#FF4B4B]"></span>
+            <span id="hudRedDistance">0/5</span>
+          </div>
+
+          <div class="w-16 sm:w-36 md:w-44 h-2.5 sm:h-3 bg-[#E5E5E5] rounded-full overflow-hidden relative flex items-center">
+            <div id="hudGaugeFillRed" class="h-full bg-[#FF4B4B] transition-all duration-200" style="width: 50%"></div>
+            <div id="hudGaugeFillBlue" class="h-full bg-[#1CB0F6] transition-all duration-200" style="width: 50%"></div>
+            <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white -translate-x-1/2"></div>
+          </div>
+
+          <div class="flex items-center gap-1 font-black text-xs sm:text-sm text-[#1CB0F6]">
+            <span id="hudBlueDistance">0/5</span>
+            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#1CB0F6]"></span>
+          </div>
+
+          <div id="hudTimerPill" class="hidden ml-0.5 pl-1.5 sm:pl-2 border-l-2 border-[#E5E5E5] font-black text-xs sm:text-sm text-[#3C3C3C] flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FF9600]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="hudTimerValue">60d</span>
+          </div>
+        </div>
+
+        <!-- Kanan: Tombol Toggle BGM & SFX Terpisah -->
+        <div class="flex items-center gap-1.5 pointer-events-auto shrink-0">
+          <button
+            id="btnGameBgm"
+            type="button"
+            title="Musik Latar (BGM)"
+            aria-label="Musik Latar"
+            class="duo-btn duo-card-selected-blue h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center gap-0.5"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </button>
+
+          <button
+            id="btnGameSfx"
+            type="button"
+            title="Efek Suara (SFX)"
+            aria-label="Efek Suara"
+            class="duo-btn duo-btn-white h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-[#1CB0F6]"
+          >
+            <svg id="sfxIconGame" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- BAGIAN BAWAH (~71% TINGGI LAYAR): SPLIT-SCREEN 2 PEMAIN SIMETRIS -->
+    <main class="flex-1 grid grid-cols-2 divide-x-[2px] sm:divide-x-[3px] divide-[#E5E5E5] bg-white overflow-hidden">
+      
+      <!-- ==================== PANEL KIRI: TIM MERAH (FOXY) ==================== -->
+      <section id="panelRed" class="h-full flex flex-col p-2 sm:p-3.5 bg-[#FFFDFD] overflow-hidden relative">
+        
+        <!-- Header Tim Merah -->
+        <div class="flex items-center justify-between gap-1 pb-1 sm:pb-1.5 shrink-0 relative">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#FF4B4B] border-b-[3px] border-[#EA2B2B] flex items-center justify-center shrink-0 p-0.5">
+              <svg viewBox="0 0 80 80" class="w-full h-full">
+                <polygon points="16,32 12,8 34,20" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="64,32 68,8 46,20" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="4" stroke-linejoin="round"/>
+                <ellipse cx="40" cy="44" rx="26" ry="22" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="4"/>
+                <path d="M15 44 C22 44, 30 50, 40 65 C24 65, 15 56, 15 44 Z" fill="#FFFFFF"/>
+                <path d="M65 44 C58 44, 50 50, 40 65 C56 65, 65 56, 65 44 Z" fill="#FFFFFF"/>
+                <circle cx="30" cy="40" r="4.5" fill="#2B2B2B"/>
+                <circle cx="50" cy="40" r="4.5" fill="#2B2B2B"/>
+                <ellipse cx="40" cy="51" rx="4.5" ry="3.2" fill="#2B2B2B"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="nameLabelRed" class="font-black text-xs sm:text-base text-[#3C3C3C] truncate leading-tight">
+                Tim Merah
+              </h2>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-lg bg-[#FFDFE0] text-[#EA2B2B] font-extrabold text-[10px] sm:text-xs">
+                  <span>Skor:</span>
+                  <strong id="scoreValRed">0</strong>
+                </span>
+
+                <span id="streakBadgeRed" class="hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-[#FFF0D6] border border-[#FF9600] text-[#CC7800] font-black text-[10px] sm:text-xs animate-streak">
+                  <span>🔥</span>
+                  <span id="streakCountRed">2x</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast Umpan Balik Cepat -->
+          <div id="toastRed" class="absolute right-0 top-0 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-black text-[11px] sm:text-sm opacity-0 pointer-events-none transition-opacity duration-150 shadow-xs z-20">
+            Hebat!
+          </div>
+        </div>
+
+        <!-- Kartu Soal Buah / Angka Besar -->
+        <div id="questionBoxRed" class="relative my-1 sm:my-1.5 rounded-2xl bg-white border-2 border-[#E5E5E5] shadow-[0_4px_0_#E5E5E5] px-2 py-2 sm:px-3.5 sm:py-3 flex flex-col items-center justify-center flex-[1.25] min-h-[125px] sm:min-h-[155px] overflow-hidden">
+          
+          <!-- Label Instruksi Ringkas Ramah Anak -->
+          <div id="promptHeaderRed" class="flex items-center justify-center gap-1.5 mb-1 sm:mb-1.5 shrink-0">
+            <span id="promptTextRed" class="font-black text-xs sm:text-base lg:text-lg text-[#3C3C3C] tracking-tight text-center leading-tight">
+              Ada berapa Apel?
+            </span>
+          </div>
+
+          <!-- Area Visual Buah Besar / Angka Warna Kontras -->
+          <div id="visualStageRed" class="w-full flex-1 flex items-center justify-center overflow-hidden"></div>
+
+          <!-- Overlay Semangat 1,3 Detik saat Jawaban Belum Tepat -->
+          <div id="cooldownOverlayRed" class="hidden absolute inset-0 rounded-2xl bg-[#FFF5CC] border-2 border-[#FFC800] flex flex-col items-center justify-center px-3 text-center z-10">
+            <div class="font-black text-sm sm:text-lg text-[#7A5900]">
+              Ayo Hitung Lagi! 🌟
+            </div>
+            <div class="w-full max-w-[180px] h-2 sm:h-2.5 bg-white rounded-full overflow-hidden mt-2 border border-[#E5A400]">
+              <div id="cooldownBarRed" class="h-full bg-[#FFC800] w-full"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Area 4 Tombol Pilihan Angka Besar (2x2 Tanpa Titik-Titik) -->
+        <div id="controlsRed" class="flex-1 min-h-[115px] sm:min-h-[145px] flex flex-col pt-1"></div>
+
+      </section>
+
+      <!-- ==================== PANEL KANAN: TIM BIRU (BUBU) ==================== -->
+      <section id="panelBlue" class="h-full flex flex-col p-2 sm:p-3.5 bg-[#FCFEFF] overflow-hidden relative">
+        
+        <!-- Header Tim Biru -->
+        <div class="flex items-center justify-between gap-1 pb-1 sm:pb-1.5 shrink-0 relative">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#1CB0F6] border-b-[3px] border-[#1899D6] flex items-center justify-center shrink-0 p-0.5">
+              <svg viewBox="0 0 80 80" class="w-full h-full">
+                <circle cx="20" cy="22" r="10" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="4"/>
+                <circle cx="60" cy="22" r="10" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="4"/>
+                <ellipse cx="40" cy="44" rx="26" ry="22" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="4"/>
+                <ellipse cx="40" cy="52" rx="13" ry="10" fill="#E0F2FE"/>
+                <circle cx="29" cy="39" r="4.5" fill="#2B2B2B"/>
+                <circle cx="51" cy="39" r="4.5" fill="#2B2B2B"/>
+                <ellipse cx="40" cy="48" rx="4.8" ry="3.2" fill="#0C4A6E"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="nameLabelBlue" class="font-black text-xs sm:text-base text-[#3C3C3C] truncate leading-tight">
+                Tim Biru
+              </h2>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-lg bg-[#DDF4FF] text-[#1899D6] font-extrabold text-[10px] sm:text-xs">
+                  <span>Skor:</span>
+                  <strong id="scoreValBlue">0</strong>
+                </span>
+
+                <span id="streakBadgeBlue" class="hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-[#FFF0D6] border border-[#FF9600] text-[#CC7800] font-black text-[10px] sm:text-xs animate-streak">
+                  <span>🔥</span>
+                  <span id="streakCountBlue">2x</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast Umpan Balik Cepat -->
+          <div id="toastBlue" class="absolute right-0 top-0 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-black text-[11px] sm:text-sm opacity-0 pointer-events-none transition-opacity duration-150 shadow-xs z-20">
+            Hebat!
+          </div>
+        </div>
+
+        <!-- Kartu Soal Buah / Angka Besar -->
+        <div id="questionBoxBlue" class="relative my-1 sm:my-1.5 rounded-2xl bg-white border-2 border-[#E5E5E5] shadow-[0_4px_0_#E5E5E5] px-2 py-2 sm:px-3.5 sm:py-3 flex flex-col items-center justify-center flex-[1.25] min-h-[125px] sm:min-h-[155px] overflow-hidden">
+          
+          <!-- Label Instruksi Ringkas Ramah Anak -->
+          <div id="promptHeaderBlue" class="flex items-center justify-center gap-1.5 mb-1 sm:mb-1.5 shrink-0">
+            <span id="promptTextBlue" class="font-black text-xs sm:text-base lg:text-lg text-[#3C3C3C] tracking-tight text-center leading-tight">
+              Ada berapa Pisang?
+            </span>
+          </div>
+
+          <!-- Area Visual Buah Besar / Angka Warna Kontras -->
+          <div id="visualStageBlue" class="w-full flex-1 flex items-center justify-center overflow-hidden"></div>
+
+          <!-- Overlay Semangat 1,3 Detik saat Jawaban Belum Tepat -->
+          <div id="cooldownOverlayBlue" class="hidden absolute inset-0 rounded-2xl bg-[#FFF5CC] border-2 border-[#FFC800] flex flex-col items-center justify-center px-3 text-center z-10">
+            <div class="font-black text-sm sm:text-lg text-[#7A5900]">
+              Ayo Hitung Lagi! 🌟
+            </div>
+            <div class="w-full max-w-[180px] h-2 sm:h-2.5 bg-white rounded-full overflow-hidden mt-2 border border-[#E5A400]">
+              <div id="cooldownBarBlue" class="h-full bg-[#FFC800] w-full"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Area 4 Tombol Pilihan Angka Besar (2x2 Tanpa Titik-Titik) -->
+        <div id="controlsBlue" class="flex-1 min-h-[115px] sm:min-h-[145px] flex flex-col pt-1"></div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. LAYAR HASIL & STATISTIK PERTANDINGAN (VICTORY MODAL)               -->
+  <!-- ===================================================================== -->
+  <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-[#3C3C3C]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <div class="relative z-10 w-full max-w-xl bg-white border-2 border-[#E5E5E5] shadow-[0_8px_0_#E5E5E5] rounded-3xl p-4 sm:p-7 text-center my-auto animate-duo-pop">
+      
+      <!-- Ilustrasi Maskot Pemenang Bermahkota Emas -->
+      <div id="winnerMascotContainer" class="w-20 h-20 sm:w-28 sm:h-28 mx-auto mb-2 animate-float-bob"></div>
+
+      <!-- Banner Pemenang Bergaya Duolingo -->
+      <div id="victoryBadge" class="inline-block px-3.5 py-1 rounded-xl bg-[#FFF5CC] border-2 border-[#FFC800] text-[#997300] font-black text-xs uppercase tracking-wider mb-1.5">
+        HEBAT SEKALI!
+      </div>
+
+      <h2 id="victoryHeadline" class="text-2xl sm:text-4xl font-black text-[#3C3C3C] tracking-tight">
+        Tim Merah Menang!
+      </h2>
+      <p id="victorySubtext" class="text-xs sm:text-sm font-bold text-[#777777] mt-1 mb-4 sm:mb-5">
+        Berhasil menarik bendera melewati garis kemenangan!
+      </p>
+
+      <!-- Kartu Perbandingan Statistik 2 Siswa -->
+      <div class="rounded-2xl border-2 border-[#E5E5E5] overflow-hidden mb-5">
+        <table class="w-full text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="bg-[#F7F7F7] border-b-2 border-[#E5E5E5] font-black text-[#3C3C3C]">
+              <th class="py-2 px-3 text-left text-[#777777]">Statistik</th>
+              <th id="statColRed" class="py-2 px-3 text-center text-[#FF4B4B]">Tim Merah</th>
+              <th id="statColBlue" class="py-2 px-3 text-center text-[#1CB0F6]">Tim Biru</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5E5E5] font-extrabold text-[#3C3C3C]">
+            <tr>
+              <td class="py-2 px-3 text-left text-[#777777]">Total Tarikan</td>
+              <td id="statPullRed" class="py-2 px-3 text-center text-sm sm:text-base text-[#FF4B4B]">0</td>
+              <td id="statPullBlue" class="py-2 px-3 text-center text-sm sm:text-base text-[#1CB0F6]">0</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 text-left text-[#777777]">Jawaban Benar</td>
+              <td id="statBenarRed" class="py-2 px-3 text-center">0</td>
+              <td id="statBenarBlue" class="py-2 px-3 text-center">0</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 text-left text-[#777777]">Ketepatan (%)</td>
+              <td id="statAkurasiRed" class="py-2 px-3 text-center">0%</td>
+              <td id="statAkurasiBlue" class="py-2 px-3 text-center">0%</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 text-left text-[#777777]">Beruntun Tertinggi</td>
+              <td id="statStreakRed" class="py-2 px-3 text-center text-[#FF9600]">0x</td>
+              <td id="statStreakBlue" class="py-2 px-3 text-center text-[#FF9600]">0x</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tombol Aksi Juicy 3D -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+        <button
+          id="btnPlayAgain"
+          type="button"
+          class="duo-btn duo-btn-green py-3.5 px-5 font-black text-sm sm:text-lg uppercase tracking-wide"
+        >
+          MAIN LAGI
+        </button>
+
+        <button
+          id="btnBackToSettings"
+          type="button"
+          class="duo-btn duo-btn-white py-3.5 px-5 font-black text-sm sm:text-lg text-[#1CB0F6] uppercase tracking-wide"
+        >
+          PENGATURAN
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. MODAL INSTAL SEBAGAI APLIKASI ADAPTIF (HP, LAPTOP, & FILE GITHUB)  -->
+  <!-- ===================================================================== -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-[#3C3C3C]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="relative w-full max-w-xl bg-white border-2 border-[#E5E5E5] shadow-[0_8px_0_#E5E5E5] rounded-3xl p-4 sm:p-6 my-auto animate-duo-pop">
+      
+      <!-- Tombol Tutup Modal -->
+      <button
+        id="btnCloseInstallModal"
+        type="button"
+        aria-label="Tutup"
+        class="duo-btn duo-btn-white absolute top-3.5 right-3.5 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center font-black text-base text-[#777777]"
+      >
+        ✕
+      </button>
+
+      <!-- Header Identitas Aplikasi PWA -->
+      <div class="flex items-center gap-3.5 pr-10 mb-4">
+        <img
+          id="modalAppIconPreview"
+          alt="Ikon Tarik Tambang TK"
+          class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-[#58A700] shadow-xs shrink-0 bg-[#58CC02]"
+        />
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#DDF4FF] text-[#1899D6] font-extrabold text-[11px] uppercase tracking-wider mb-1">
+            Aplikasi Web Progresif (PWA)
+          </span>
+          <h2 class="text-lg sm:text-2xl font-black text-[#3C3C3C] leading-tight">
+            Instal Sebagai Aplikasi
+          </h2>
+          <p class="text-xs font-bold text-[#777777] mt-0.5">
+            Tampil layar penuh tanpa bilah browser di HP, tablet, maupun laptop.
+          </p>
+        </div>
+      </div>
+
+      <!-- Banner Instalasi Langsung Satu Klik -->
+      <div id="directInstallBanner" class="hidden rounded-2xl bg-[#D7FFB8]/65 border-2 border-[#58CC02] p-3.5 mb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-black text-sm text-[#2B5900]">
+              Siap Dipasang Langsung ke Perangkat!
+            </div>
+            <p class="text-xs font-bold text-[#2B5900]/80 mt-0.5">
+              Klik tombol hijau untuk menambahkan ikon ke layar utama / desktop.
+            </p>
+          </div>
+          <button
+            id="btnModalInstallNow"
+            type="button"
+            class="duo-btn duo-btn-green px-4 py-2.5 font-black text-xs sm:text-sm uppercase tracking-wide shrink-0 flex items-center justify-center gap-2"
+          >
+            <span>Pasang Aplikasi Sekarang</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi Panduan Perangkat & File GitHub -->
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <button type="button" data-tab="hp" class="install-tab-btn duo-btn duo-card-selected-blue py-2.5 px-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+          <span>📱</span>
+          <span>HP / Tablet</span>
+        </button>
+        <button type="button" data-tab="laptop" class="install-tab-btn duo-btn duo-btn-white py-2.5 px-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+          <span>💻</span>
+          <span>Laptop / PC</span>
+        </button>
+        <button type="button" data-tab="github" class="install-tab-btn duo-btn duo-btn-white py-2.5 px-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+          <span>🚀</span>
+          <span>File GitHub</span>
+        </button>
+      </div>
+
+      <!-- KONTEN TAB 1: PANDUAN HP / TABLET -->
+      <div id="tabContentHp" class="install-tab-panel space-y-2.5">
+        <div class="rounded-2xl border-2 border-[#E5E5E5] p-3.5 flex items-start gap-3">
+          <div class="w-7 h-7 rounded-xl bg-[#D7FFB8] text-[#58A700] font-black text-xs flex items-center justify-center shrink-0">
+            1
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-[#3C3C3C]">
+            <span class="font-black text-[#58A700]">Chrome Android (HP &amp; Tablet):</span>
+            Ketuk ikon titik tiga <span class="px-1.5 py-0.5 rounded bg-[#F7F7F7] border border-[#E5E5E5] font-black">⋮</span> di pojok kanan atas browser → pilih
+            <span class="font-black text-[#1899D6]">Instal aplikasi</span> atau <span class="font-black text-[#1899D6]">Tambahkan ke layar utama</span>.
+          </div>
+        </div>
+
+        <div class="rounded-2xl border-2 border-[#E5E5E5] p-3.5 flex items-start gap-3">
+          <div class="w-7 h-7 rounded-xl bg-[#FFF5CC] text-[#997300] font-black text-xs flex items-center justify-center shrink-0">
+            2
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-[#3C3C3C]">
+            <span class="font-black text-[#997300]">Safari iPhone &amp; iPad (iOS):</span>
+            Ketuk tombol <span class="font-black">Bagikan (Share ⬆)</span> → gulir ke bawah dan ketuk
+            <span class="font-black text-[#1899D6]">Tambah ke Layar Utama</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- KONTEN TAB 2: PANDUAN LAPTOP / PC -->
+      <div id="tabContentLaptop" class="install-tab-panel hidden space-y-2.5">
+        <div class="rounded-2xl border-2 border-[#E5E5E5] p-3.5 flex items-start gap-3">
+          <div class="w-7 h-7 rounded-xl bg-[#DDF4FF] text-[#1899D6] font-black text-xs flex items-center justify-center shrink-0">
+            1
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-[#3C3C3C]">
+            <span class="font-black text-[#1899D6]">Cara Tercepat (Ikon Address Bar):</span>
+            Klik ikon <span class="font-black">Instal Aplikasi</span> di sisi kanan bilah alamat URL Chrome atau Microsoft Edge.
+          </div>
+        </div>
+
+        <div class="rounded-2xl border-2 border-[#E5E5E5] p-3.5 flex items-start gap-3">
+          <div class="w-7 h-7 rounded-xl bg-[#D7FFB8] text-[#58A700] font-black text-xs flex items-center justify-center shrink-0">
+            2
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-[#3C3C3C]">
+            <span class="font-black text-[#58A700]">Lewat Menu Chrome / Buat Pintasan:</span>
+            Klik <span class="px-1.5 py-0.5 rounded bg-[#F7F7F7] border border-[#E5E5E5] font-black">⋮</span> →
+            <span class="font-black">Simpan dan bagikan</span> →
+            <span class="font-black text-[#1899D6]">Instal halaman sebagai aplikasi...</span> atau
+            <span class="font-black text-[#1899D6]">Buat pintasan...</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- KONTEN TAB 3: FILE GITHUB PAGES & MODE OFFLINE -->
+      <div id="tabContentGithub" class="install-tab-panel hidden space-y-3">
+        <div class="rounded-2xl border-2 border-[#84D8FF] bg-[#DDF4FF]/40 p-3.5">
+          <p class="text-xs font-bold text-[#3C3C3C] mb-3 leading-relaxed">
+            Unggah <code class="font-black text-[#0B4F71]">index.html</code> ke repositori GitHub Anda lalu aktifkan <strong>Settings → Pages</strong>. Untuk dukungan <strong>100% offline</strong> di kelas, sertakan juga <code class="font-black text-[#0B4F71]">manifest.json</code> dan <code class="font-black text-[#0B4F71]">sw.js</code>.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button
+              id="btnDownloadHtml"
+              type="button"
+              class="duo-btn duo-btn-green py-2.5 px-3 font-black text-xs flex items-center justify-center gap-1.5"
+            >
+              <span>⬇ index.html</span>
+            </button>
+            <button
+              id="btnDownloadManifest"
+              type="button"
+              class="duo-btn duo-btn-white py-2.5 px-3 font-black text-xs text-[#1899D6] flex items-center justify-center gap-1.5"
+            >
+              <span>⬇ manifest.json</span>
+            </button>
+            <button
+              id="btnDownloadSw"
+              type="button"
+              class="duo-btn duo-btn-white py-2.5 px-3 font-black text-xs text-[#3C3C3C] flex items-center justify-center gap-1.5"
+            >
+              <span>⬇ sw.js (Offline)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIKA PERMAINAN TK/PAUD, KATALOG BUAH VEKTOR BESAR, AUDIO & ARENA    -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. MESIN MUSIK LATAR (BGM) & EFEK SUARA XILOFON (SFX) WEB AUDIO API
+     * =========================================================================
+     */
+    const DuoAudio = (() => {
+      let audioCtx = null;
+      let bgmEnabled = true;
+      let sfxEnabled = true;
+
+      let bgmMode = 'lobby';
+      let schedulerTimer = null;
+      let currentStep = 0;
+      let nextNoteTime = 0;
+
+      const XYLOPHONE_SCALE = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
+
+      const LOBBY_MELODY = [
+        523.25, 0, 659.25, 587.33,   523.25, 0, 392.00, 0,
+        440.00, 0, 523.25, 493.88,   392.00, 0, 0, 0,
+        349.23, 0, 440.00, 523.25,   587.33, 0, 523.25, 440.00,
+        392.00, 440.00, 493.88, 587.33, 523.25, 0, 0, 0
+      ];
+      const LOBBY_BASS = [
+        130.81, 0, 0, 0,   196.00, 0, 0, 0,
+        110.00, 0, 0, 0,   196.00, 0, 0, 0,
+        174.61, 0, 0, 0,   146.83, 0, 0, 0,
+        196.00, 0, 0, 0,   130.81, 0, 0, 0
+      ];
+
+      const MATCH_MELODY = [
+        523.25, 659.25, 783.99, 659.25,  880.00, 783.99, 659.25, 523.25,
+        587.33, 659.25, 783.99, 880.00,  783.99, 0, 587.33, 0,
+        659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25, 587.33,
+        523.25, 587.33, 659.25, 783.99,  1046.50, 0, 783.99, 0
+      ];
+      const MATCH_BASS = [
+        130.81, 0, 196.00, 0,  130.81, 0, 196.00, 0,
+        146.83, 0, 220.00, 0,  196.00, 0, 246.94, 0,
+        174.61, 0, 220.00, 0,  174.61, 0, 220.00, 0,
+        196.00, 0, 246.94, 0,  130.81, 196.00, 130.81, 0
+      ];
+
+      const TENSE_MELODY = [
+        659.25, 783.99, 1046.50, 783.99,  880.00, 1046.50, 1174.66, 1046.50,
+        783.99, 880.00, 1046.50, 1174.66, 1318.51, 1174.66, 1046.50, 880.00,
+        698.46, 880.00, 1046.50, 880.00,  783.99, 987.77, 1174.66, 987.77,
+        1046.50, 783.99, 1046.50, 1318.51, 1567.98, 0, 1318.51, 0
+      ];
+
+      function initContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playMarimba(freq, time, duration, volume, isBass = false) {
+        if (!audioCtx || freq <= 0) return;
+
+        const oscMain = audioCtx.createOscillator();
+        const oscHarmonic = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        oscMain.type = isBass ? 'triangle' : 'sine';
+        oscMain.frequency.setValueAtTime(freq, time);
+
+        oscHarmonic.type = 'sine';
+        oscHarmonic.frequency.setValueAtTime(isBass ? freq * 2 : freq * 4, time);
+
+        const harmGain = audioCtx.createGain();
+        harmGain.gain.setValueAtTime(isBass ? 0.16 : 0.08, time);
+        harmGain.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.35);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(isBass ? 680 : 2400, time);
+
+        gain.gain.setValueAtTime(0.0005, time);
+        gain.gain.linearRampToValueAtTime(volume, time + 0.009);
+        gain.gain.exponentialRampToValueAtTime(0.0005, time + duration);
+
+        oscMain.connect(filter);
+        oscHarmonic.connect(harmGain);
+        harmGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        oscMain.start(time);
+        oscHarmonic.start(time);
+        oscMain.stop(time + duration + 0.02);
+        oscHarmonic.stop(time + duration + 0.02);
+      }
+
+      function scheduleStep(stepIndex, time) {
+        if (!bgmEnabled || bgmMode === 'stopped' || document.hidden) return;
+
+        if (bgmMode === 'lobby') {
+          const mel = LOBBY_MELODY[stepIndex % LOBBY_MELODY.length];
+          const bass = LOBBY_BASS[stepIndex % LOBBY_BASS.length];
+          if (mel > 0) playMarimba(mel, time, 0.28, 0.045, false);
+          if (bass > 0) playMarimba(bass, time, 0.36, 0.038, true);
+        } else if (bgmMode === 'match') {
+          const mel = MATCH_MELODY[stepIndex % MATCH_MELODY.length];
+          const bass = MATCH_BASS[stepIndex % MATCH_BASS.length];
+          if (mel > 0) playMarimba(mel, time, 0.23, 0.052, false);
+          if (bass > 0) playMarimba(bass, time, 0.25, 0.048, true);
+        } else if (bgmMode === 'tense') {
+          const mel = TENSE_MELODY[stepIndex % TENSE_MELODY.length];
+          const bass = MATCH_BASS[stepIndex % MATCH_BASS.length];
+          if (mel > 0) playMarimba(mel, time, 0.20, 0.056, false);
+          if (bass > 0) playMarimba(bass * 1.122, time, 0.22, 0.050, true);
+        }
+      }
+
+      function runBgmScheduler() {
+        if (!bgmEnabled || bgmMode === 'stopped' || document.hidden) return;
+        if (!audioCtx || audioCtx.state !== 'running') return;
+
+        const bpm = bgmMode === 'lobby' ? 108 : bgmMode === 'match' ? 120 : 132;
+        const eighthSec = 60 / bpm / 2;
+
+        while (nextNoteTime < audioCtx.currentTime + 0.14) {
+          scheduleStep(currentStep, nextNoteTime);
+          nextNoteTime += eighthSec;
+          currentStep = (currentStep + 1) % 32;
+        }
+      }
+
+      function ensureSchedulerRunning() {
+        if (!schedulerTimer) {
+          schedulerTimer = setInterval(runBgmScheduler, 55);
+        }
+      }
+
+      function playSfxNote(freq, wave, duration, delay = 0, volume = 0.18, endFreq = null) {
+        if (!sfxEnabled) return;
+        initContext();
+        if (!audioCtx) return;
+
+        const t0 = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0008, t0);
+        gain.gain.linearRampToValueAtTime(volume, t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.02);
+      }
+
+      const unlockHandler = () => {
+        initContext();
+        if (audioCtx && audioCtx.state === 'running' && bgmEnabled && bgmMode !== 'stopped') {
+          if (nextNoteTime < audioCtx.currentTime) {
+            nextNoteTime = audioCtx.currentTime + 0.05;
+          }
+          ensureSchedulerRunning();
+        }
+      };
+      window.addEventListener('pointerdown', unlockHandler, { passive: true });
+      window.addEventListener('keydown', unlockHandler, { passive: true });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && audioCtx && bgmEnabled && bgmMode !== 'stopped') {
+          nextNoteTime = audioCtx.currentTime + 0.06;
+        }
+      });
+
+      return {
+        setBgmMode(mode) {
+          if (bgmMode === mode) return;
+          bgmMode = mode;
+          currentStep = 0;
+          if (audioCtx) {
+            nextNoteTime = audioCtx.currentTime + 0.05;
+          }
+          ensureSchedulerRunning();
+        },
+        toggleBgm() {
+          bgmEnabled = !bgmEnabled;
+          initContext();
+          if (bgmEnabled && audioCtx) {
+            nextNoteTime = audioCtx.currentTime + 0.05;
+            ensureSchedulerRunning();
+          }
+          return bgmEnabled;
+        },
+        isBgmEnabled() {
+          return bgmEnabled;
+        },
+        toggleSfx() {
+          sfxEnabled = !sfxEnabled;
+          initContext();
+          return sfxEnabled;
+        },
+        isSfxEnabled() {
+          return sfxEnabled;
+        },
+        tap() {
+          playSfxNote(640, 'sine', 0.045, 0, 0.10);
+        },
+        countFruit(stepIndex) {
+          const note = XYLOPHONE_SCALE[stepIndex % XYLOPHONE_SCALE.length];
+          playSfxNote(note, 'triangle', 0.18, 0, 0.22);
+        },
+        correct(streakLevel = 1) {
+          const idx = Math.min(streakLevel - 1, XYLOPHONE_SCALE.length - 3);
+          const root = XYLOPHONE_SCALE[Math.max(0, idx)];
+          const fifth = XYLOPHONE_SCALE[Math.min(idx + 2, XYLOPHONE_SCALE.length - 1)];
+
+          playSfxNote(root, 'triangle', 0.14, 0.00, 0.22);
+          playSfxNote(fifth, 'triangle', 0.24, 0.08, 0.24);
+        },
+        streakBoost() {
+          playSfxNote(783.99, 'triangle', 0.11, 0.06, 0.18);
+          playSfxNote(1046.50, 'triangle', 0.14, 0.14, 0.20);
+          playSfxNote(1318.51, 'sine', 0.26, 0.22, 0.18);
+        },
+        gentleTryAgain() {
+          playSfxNote(330.00, 'sine', 0.14, 0.00, 0.15, 293.66);
+          playSfxNote(261.63, 'sine', 0.22, 0.12, 0.15, 246.94);
+        },
+        tick() {
+          playSfxNote(880, 'sine', 0.06, 0, 0.10);
+        },
+        victory() {
+          this.setBgmMode('stopped');
+          const melody = [
+            { f: 523.25, d: 0.00, l: 0.13 },
+            { f: 659.25, d: 0.12, l: 0.13 },
+            { f: 783.99, d: 0.24, l: 0.13 },
+            { f: 1046.50, d: 0.38, l: 0.32 },
+            { f: 880.00, d: 0.72, l: 0.14 },
+            { f: 1046.50, d: 0.88, l: 0.50 }
+          ];
+          melody.forEach(m => playSfxNote(m.f, 'triangle', m.l, m.d, 0.22));
+        }
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 2. KATALOG 8 ILUSTRASI BUAH VEKTOR KHAS DUOLINGO (BESAR & TAJAM)
+     * =========================================================================
+     */
+    const FRUIT_CATALOG = [
+      {
+        id: 'apel',
+        name: 'Apel',
+        svg: `
+          <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
+            <path d="M40 22 C40 13, 46 8, 50 9" fill="none" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M41 18 C48 10, 62 12, 59 22 C54 25, 45 23, 41 18 Z" fill="#58CC02" stroke="#2B5900" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M40 24 C27 18, 12 27, 13 46 C14 63, 28 73, 40 69 C52 73, 66 63, 67 46 C68 27, 53 18, 40 24 Z" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M23 33 C20 38, 20 46, 23 51" fill="none" stroke="#FFC2C2" stroke-width="4.2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'pisang',
+        name: 'Pisang',
+        svg: `
+          <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
+            <path d="M56 14 L62 10 L65 16 Z" fill="#78350F" stroke="#451A03" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M58 15 C64 36, 52 62, 16 66 C12 66, 11 60, 15 58 C39 51, 49 34, 53 16 Z" fill="#FFC800" stroke="#78350F" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M51 24 C49 39, 39 52, 23 58" fill="none" stroke="#FFF3B0" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'jeruk',
+        name: 'Jeruk',
+        svg: `
+          <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
+            <circle cx="40" cy="45" r="26" fill="#FF9600" stroke="#7C2D12" stroke-width="3.5"/>
+            <path d="M40 19 C46 11, 60 12, 58 21 C52 24, 44 23, 40 19 Z" fill="#58CC02" stroke="#2B5900" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M25 34 C22 39, 22 47, 25 52" fill="none" stroke="#FFE4B5" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="51" cy="52" r="2.2" fill="#CC7800"/>
+            <circle cx="56" cy="43" r="2.2" fill="#CC7800"/>
+            <circle cx="47" cy="59" r="2.2" fill="#CC7800"/>
+          </svg>
+        `
+      },
+      {
+        id: 'stroberi',
+        name: 'Stroberi',
+        svg: `
+          <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
+            <path d="M18 28 C16 45, 28 66, 40 71 C52 66, 64 45, 62 28 C54 22, 26 22, 18 28 Z" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M22 26 L31 16 L40 24 L49 16 L58 26 L48 31 L40 27 L32 31 Z" fill="#58CC02" stroke="#2B5900" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="31" cy="39" r="2.3" fill="#FFC800"/>
+            <circle cx="49" cy="39" r="2.3" fill="#FFC800"/>
+            <circle cx="40" cy="47" r="2.3" fill="#FFC800"/>
+            <circle cx="32" cy="55" r="2.3" fill="#FFC800"/>
+            <circle cx="48" cy="55" r="2.3" fill="#FFC800"/>
+          </svg>
+        `
+      },
+      {
+        id: 'semangka',
+        name: 'Semangka',
+        svg: `
+          <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
+            <path d="M10 34 C12 58, 26 70, 40 70 C54 70, 68 58, 70 34 Z" fill="#58CC02" stroke="#2B5900" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M16 34 C18 52, 29 62, 40 62 C51 62, 62 52, 64 34 Z" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="30" cy="43" r="2.5" fill="#2B2B2B"/>
+            <circle cx="40" cy="48" r="2.5" fill="#2B2B2B"/>
+            <circle cx="50" cy="43" r="2.5" fill="#2B2B2B"/>
+          </svg>
+        `
+      },
+      {
+        id: 'anggur',
+        name: 'Anggur',
+        svg: `
+          <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
+            <path d="M40 22 L40 11 C46 11, 52 14, 54 18" fill="none" stroke="#2B5900" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="28" cy="32" r="10.5" fill="#CE82FF" stroke="#581C87" stroke-width="3.2"/>
+            <circle cx="52" cy="32" r="10.5" fill="#CE82FF" stroke="#581C87" stroke-width="3.2"/>
+            <circle cx="40" cy="30" r="10.5" fill="#CE82FF" stroke="#581C87" stroke-width="3.2"/>
+            <circle cx="32" cy="48" r="10.5" fill="#CE82FF" stroke="#581C87" stroke-width="3.2"/>
+            <circle cx="48" cy="48" r="10.5" fill="#CE82FF" stroke="#581C87" stroke-width="3.2"/>
+            <circle cx="40" cy="63" r="10.5" fill="#CE82FF" stroke="#581C87" stroke-width="3.2"/>
+          </svg>
+        `
+      },
+      {
+        id: 'nanas',
+        name: 'Nanas',
+        svg: `
+          <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
+            <path d="M32 27 L25 11 L36 21 L40 8 L44 21 L55 11 L48 27 Z" fill="#58CC02" stroke="#2B5900" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="40" cy="50" rx="20" ry="23" fill="#FFC800" stroke="#78350F" stroke-width="3.5"/>
+            <path d="M27 39 L53 60 M53 39 L27 60 M24 50 L40 68 L56 50" fill="none" stroke="#CC7800" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'ceri',
+        name: 'Ceri',
+        svg: `
+          <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
+            <path d="M27 45 C30 28, 42 18, 46 14 C48 24, 52 34, 54 45" fill="none" stroke="#2B5900" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M46 14 C53 10, 64 13, 61 21 C56 23, 49 20, 46 14 Z" fill="#58CC02" stroke="#2B5900" stroke-width="2.8"/>
+            <circle cx="26" cy="54" r="14" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5"/>
+            <circle cx="54" cy="54" r="14" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5"/>
+            <circle cx="21" cy="49" r="3" fill="#FFC2C2"/>
+            <circle cx="49" cy="49" r="3" fill="#FFC2C2"/>
+          </svg>
+        `
+      }
+    ];
+
+    function getFruitById(id) {
+      return FRUIT_CATALOG.find(f => f.id === id) || FRUIT_CATALOG[0];
+    }
+
+    /**
+     * =========================================================================
+     * 3. KONFIGURASI & STATE PERMAINAN TK & PAUD
+     * =========================================================================
+     */
+    const gameConfig = {
+      redName: 'Tim Merah',
+      blueName: 'Tim Biru',
+      level: 'kb',             // 'kb' (1-5) | 'tka' (1-8) | 'tkb' (1-10)
+      gameMode: 'tebak',       // 'tebak' | 'cari' | 'tambah_buah' | 'kurang_buah' | 'angka' | 'campuran'
+      targetSteps: 5,          // 5 | 7 | 10
+      timeLimit: 0             // 0 | 60 | 90
+    };
+
+    const gameState = {
+      active: false,
+      ropeSteps: 0,
+      springPos: 0,
+      springVel: 0,
+      timeLeft: 0,
+      timerHandle: null,
+
+      redPullAnim: 0,
+      bluePullAnim: 0,
+      particles: [],
+      callouts: [],
+
+      players: {
+        red: {
+          question: null,
+          qStartMs: 0,
+          pulls: 0,
+          correct: 0,
+          wrong: 0,
+          streak: 0,
+          maxStreak: 0,
+          totalTimeMs: 0,
+          locked: false,
+          lockTimeout: null,
+          countedClicks: 0
+        },
+        blue: {
+          question: null,
+          qStartMs: 0,
+          pulls: 0,
+          correct: 0,
+          wrong: 0,
+          streak: 0,
+          maxStreak: 0,
+          totalTimeMs: 0,
+          locked: false,
+          lockTimeout: null,
+          countedClicks: 0
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 4. GENERATOR SOAL TK & PAUD (TANPA TANDA SILANG PADA BUAH)
+     * =========================================================================
+     */
+    function randRange(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(list) {
+      const a = [...list];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getMaxNumberForLevel(level) {
+      if (level === 'kb') return 5;
+      if (level === 'tka') return 8;
+      return 10;
+    }
+
+    function pickTwoDistinctFruits() {
+      const idx1 = randRange(0, FRUIT_CATALOG.length - 1);
+      let idx2 = randRange(0, FRUIT_CATALOG.length - 1);
+      while (idx2 === idx1) {
+        idx2 = randRange(0, FRUIT_CATALOG.length - 1);
+      }
+      return [FRUIT_CATALOG[idx1], FRUIT_CATALOG[idx2]];
+    }
+
+    function createPreschoolQuestion(level, selectedMode) {
+      const maxNum = getMaxNumberForLevel(level);
+      const subModes = ['tebak', 'cari', 'tambah_buah', 'kurang_buah', 'angka'];
+      const mode = selectedMode === 'campuran'
+        ? subModes[randRange(0, subModes.length - 1)]
+        : selectedMode;
+
+      const [fruitA, fruitB] = pickTwoDistinctFruits();
+
+      if (mode === 'tebak') {
+        const count = randRange(1, maxNum);
+        return {
+          mode: 'tebak',
+          promptText: `Ada berapa ${fruitA.name}?`,
+          fruitA,
+          countA: count,
+          answer: count,
+          choices: buildPreschoolChoices(count, maxNum)
+        };
+      }
+
+      if (mode === 'cari') {
+        const targetCount = randRange(1, Math.min(maxNum - 1, 6));
+        const distractorCount = randRange(1, Math.min(maxNum - 1, 5));
+        const basket = shuffle([
+          ...Array(targetCount).fill(fruitA.id),
+          ...Array(distractorCount).fill(fruitB.id)
+        ]);
+        return {
+          mode: 'cari',
+          promptText: `Hitung ${fruitA.name} saja!`,
+          targetFruit: fruitA,
+          basket,
+          answer: targetCount,
+          choices: buildPreschoolChoices(targetCount, maxNum)
+        };
+      }
+
+      if (mode === 'tambah_buah') {
+        const total = randRange(2, maxNum);
+        const a = randRange(1, total - 1);
+        const b = total - a;
+        return {
+          mode: 'tambah_buah',
+          operator: '+',
+          promptText: `Berapa jumlah semua buah?`,
+          fruitA,
+          fruitB,
+          countA: a,
+          countB: b,
+          answer: total,
+          choices: buildPreschoolChoices(total, maxNum)
+        };
+      }
+
+      if (mode === 'kurang_buah') {
+        // Menggunakan simbol (−) eksplisit di antara dua kelompok buah TANPA tanda silang!
+        const a = randRange(2, maxNum);
+        const b = randRange(1, a - 1);
+        const ans = a - b;
+        return {
+          mode: 'kurang_buah',
+          operator: '−',
+          promptText: `Berapa sisa ${fruitA.name}?`,
+          fruitA,
+          countA: a,
+          countB: b,
+          answer: ans,
+          choices: buildPreschoolChoices(ans, maxNum)
+        };
+      }
+
+      // Mode 'angka': Angka Ceria dengan penjumlahan (+) DAN pengurangan (−)
+      const isSubtraction = Math.random() < 0.5;
+      if (!isSubtraction) {
+        const total = randRange(2, maxNum);
+        const a = randRange(1, total - 1);
+        const b = total - a;
+        return {
+          mode: 'angka',
+          operator: '+',
+          promptText: 'Ayo hitung angkanya!',
+          numA: a,
+          numB: b,
+          answer: total,
+          choices: buildPreschoolChoices(total, maxNum)
+        };
+      } else {
+        const a = randRange(2, maxNum);
+        const b = randRange(1, a - 1);
+        const ans = a - b;
+        return {
+          mode: 'angka',
+          operator: '−',
+          promptText: 'Ayo hitung pengurangannya!',
+          numA: a,
+          numB: b,
+          answer: ans,
+          choices: buildPreschoolChoices(ans, maxNum)
+        };
+      }
+    }
+
+    function buildPreschoolChoices(correct, maxNum) {
+      const pool = new Set([correct]);
+      const offsets = [-2, -1, 1, 2, 3, -3];
+
+      let guard = 0;
+      while (pool.size < 4 && guard < 50) {
+        guard++;
+        const cand = correct + offsets[randRange(0, offsets.length - 1)];
+        if (cand >= 1 && cand <= Math.max(maxNum + 2, 6)) {
+          pool.add(cand);
+        }
+      }
+
+      let nextVal = 1;
+      while (pool.size < 4) {
+        pool.add(nextVal);
+        nextVal++;
+      }
+
+      return shuffle(Array.from(pool));
+    }
+
+    /**
+     * =========================================================================
+     * 5. MERENDER SOAL VISUAL BUAH BESAR & ANGKA CERIA (RESPONSIF HP & LAPTOP)
+     * =========================================================================
+     */
+    function getAdaptiveFruitSizePx(totalFruits, isEquation) {
+      const isSmallScreen = window.innerWidth < 640;
+      if (isEquation) {
+        if (isSmallScreen) {
+          if (totalFruits <= 4) return 38;
+          if (totalFruits <= 7) return 32;
+          return 27;
+        } else {
+          if (totalFruits <= 4) return 68;
+          if (totalFruits <= 7) return 56;
+          return 46;
+        }
+      } else {
+        if (isSmallScreen) {
+          if (totalFruits <= 4) return 52;
+          if (totalFruits <= 7) return 44;
+          return 38;
+        } else {
+          if (totalFruits <= 4) return 96;
+          if (totalFruits <= 7) return 78;
+          return 66;
+        }
+      }
+    }
+
+    function createInteractiveFruitEl(fruitObj, sizePx, side) {
+      const btn = document.createElement('div');
+      btn.className = 'fruit-item-btn';
+      btn.style.width = `${sizePx}px`;
+      btn.style.height = `${sizePx}px`;
+      btn.dataset.fruitTap = side;
+      btn.innerHTML = fruitObj.svg;
+      return btn;
+    }
+
+    function renderQuestionVisual(side, q) {
+      const headerEl = document.getElementById(side === 'red' ? 'promptHeaderRed' : 'promptHeaderBlue');
+      const stageEl = document.getElementById(side === 'red' ? 'visualStageRed' : 'visualStageBlue');
+
+      stageEl.innerHTML = '';
+
+      // Header instruksi dengan lencana buah target jika mode 'cari'
+      if (q.mode === 'cari') {
+        headerEl.innerHTML = `
+          <span class="w-6 h-6 sm:w-8 sm:h-8 inline-block shrink-0">${q.targetFruit.svg}</span>
+          <span class="font-black text-xs sm:text-base lg:text-lg text-[#3C3C3C] tracking-tight leading-tight">
+            ${q.promptText}
+          </span>
+        `;
+      } else {
+        headerEl.innerHTML = `
+          <span class="font-black text-xs sm:text-base lg:text-lg text-[#3C3C3C] tracking-tight text-center leading-tight">
+            ${q.promptText}
+          </span>
+        `;
+      }
+
+      if (q.mode === 'tebak') {
+        const sizePx = getAdaptiveFruitSizePx(q.countA, false);
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 max-w-full px-1 animate-duo-pop';
+
+        for (let i = 0; i < q.countA; i++) {
+          wrap.appendChild(createInteractiveFruitEl(q.fruitA, sizePx, side));
+        }
+        stageEl.appendChild(wrap);
+      } else if (q.mode === 'cari') {
+        const sizePx = getAdaptiveFruitSizePx(q.basket.length, false);
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 max-w-full px-1 animate-duo-pop';
+
+        q.basket.forEach(fid => {
+          const fObj = getFruitById(fid);
+          wrap.appendChild(createInteractiveFruitEl(fObj, sizePx, side));
+        });
+        stageEl.appendChild(wrap);
+      } else if (q.mode === 'tambah_buah' || q.mode === 'kurang_buah') {
+        // Menampilkan 2 kelompok buah dipisahkan simbol (+) atau (−) yang tegas, TANPA tanda silang!
+        const totalFruits = q.countA + q.countB;
+        const sizePx = getAdaptiveFruitSizePx(totalFruits, true);
+        const isPlus = q.operator === '+';
+
+        const eqRow = document.createElement('div');
+        eqRow.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 max-w-full px-1 animate-duo-pop';
+
+        // Kelompok Buah Kiri
+        const groupLeft = document.createElement('div');
+        groupLeft.className = 'flex flex-wrap items-center justify-center gap-1 sm:gap-2 px-2 py-1.5 rounded-2xl bg-[#F7F7F7] border-2 border-[#E5E5E5]';
+        for (let i = 0; i < q.countA; i++) {
+          groupLeft.appendChild(createInteractiveFruitEl(q.fruitA, sizePx, side));
+        }
+
+        // Lencana Simbol (+) atau (−)
+        const opBadge = document.createElement('div');
+        opBadge.className = isPlus
+          ? 'w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-[#D7FFB8] border-2 border-[#58CC02] text-[#58A700] font-black text-xl sm:text-3xl flex items-center justify-center shrink-0'
+          : 'w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-[#FFF0D6] border-2 border-[#FF9600] text-[#CC7800] font-black text-xl sm:text-3xl flex items-center justify-center shrink-0';
+        opBadge.textContent = q.operator;
+
+        // Kelompok Buah Kanan (Untuk Tambah maupun Kurang, buah tetap utuh tanpa disilang)
+        const groupRight = document.createElement('div');
+        groupRight.className = 'flex flex-wrap items-center justify-center gap-1 sm:gap-2 px-2 py-1.5 rounded-2xl bg-[#F7F7F7] border-2 border-[#E5E5E5]';
+        const secondFruit = isPlus ? q.fruitB : q.fruitA;
+        for (let i = 0; i < q.countB; i++) {
+          groupRight.appendChild(createInteractiveFruitEl(secondFruit, sizePx, side));
+        }
+
+        eqRow.appendChild(groupLeft);
+        eqRow.appendChild(opBadge);
+        eqRow.appendChild(groupRight);
+        stageEl.appendChild(eqRow);
+      } else {
+        // Mode 'angka': Angka Ceria warna-warni (+ dan −)
+        const isPlus = q.operator === '+';
+        const opColor = isPlus ? 'text-[#58CC02]' : 'text-[#FF9600]';
+
+        const box = document.createElement('div');
+        box.className = 'flex items-center justify-center gap-2 sm:gap-4 font-black text-3xl sm:text-5xl lg:text-6xl tracking-tight animate-duo-pop';
+        box.innerHTML = `
+          <span class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-[#DDF4FF] text-[#1899D6] border-2 border-[#84D8FF]">${q.numA}</span>
+          <span class="${opColor}">${q.operator}</span>
+          <span class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-[#FFF5CC] text-[#997300] border-2 border-[#FFC800]">${q.numB}</span>
+          <span class="text-[#AFAFAF]">=</span>
+          <span class="text-[#3C3C3C]">?</span>
+        `;
+        stageEl.appendChild(box);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. SINKRONISASI KONTROL AUDIO (BGM & SFX) & INTERAKSI SETUP
+     * =========================================================================
+     */
+    function syncAudioButtonsUI() {
+      const bgmOn = DuoAudio.isBgmEnabled();
+      const sfxOn = DuoAudio.isSfxEnabled();
+
+      const btnSetupBgm = document.getElementById('btnToggleBgm');
+      const btnGameBgm = document.getElementById('btnGameBgm');
+      const waveBars = document.getElementById('bgmWaveBars');
+
+      if (bgmOn) {
+        btnSetupBgm.className = 'duo-btn duo-card-selected-blue h-10 w-10 md:w-auto md:px-3 flex items-center justify-center gap-1.5 font-extrabold text-xs shrink-0';
+        btnGameBgm.className = 'duo-btn duo-card-selected-blue h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center gap-0.5';
+        waveBars.classList.remove('opacity-30');
+        waveBars.querySelectorAll('.eq-bar').forEach(b => (b.style.animationPlayState = 'running'));
+      } else {
+        btnSetupBgm.className = 'duo-btn duo-btn-ghost h-10 w-10 md:w-auto md:px-3 flex items-center justify-center gap-1.5 font-extrabold text-xs shrink-0';
+        btnGameBgm.className = 'duo-btn duo-btn-ghost h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center gap-0.5';
+        waveBars.classList.add('opacity-30');
+        waveBars.querySelectorAll('.eq-bar').forEach(b => (b.style.animationPlayState = 'paused'));
+      }
+
+      const speakerOnSvg = `
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      `;
+      const speakerOffSvg = `
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      `;
+
+      const btnSetupSfx = document.getElementById('btnToggleSfx');
+      const btnGameSfx = document.getElementById('btnGameSfx');
+      document.getElementById('sfxIconSetup').innerHTML = sfxOn ? speakerOnSvg : speakerOffSvg;
+      document.getElementById('sfxIconGame').innerHTML = sfxOn ? speakerOnSvg : speakerOffSvg;
+
+      if (sfxOn) {
+        btnSetupSfx.className = 'duo-btn duo-btn-white h-10 w-10 lg:w-auto lg:px-3 flex items-center justify-center gap-1.5 font-extrabold text-xs text-[#1CB0F6] shrink-0';
+        btnGameSfx.className = 'duo-btn duo-btn-white h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-[#1CB0F6]';
+      } else {
+        btnSetupSfx.className = 'duo-btn duo-btn-ghost h-10 w-10 lg:w-auto lg:px-3 flex items-center justify-center gap-1.5 font-extrabold text-xs shrink-0';
+        btnGameSfx.className = 'duo-btn duo-btn-ghost h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center';
+      }
+    }
+
+    function setupScreenEvents() {
+      const handleBgmClick = () => {
+        DuoAudio.toggleBgm();
+        DuoAudio.tap();
+        syncAudioButtonsUI();
+      };
+      document.getElementById('btnToggleBgm').addEventListener('click', handleBgmClick);
+      document.getElementById('btnGameBgm').addEventListener('click', handleBgmClick);
+
+      const handleSfxClick = () => {
+        const isNowOn = DuoAudio.toggleSfx();
+        if (isNowOn) DuoAudio.tap();
+        syncAudioButtonsUI();
+      };
+      document.getElementById('btnToggleSfx').addEventListener('click', handleSfxClick);
+      document.getElementById('btnGameSfx').addEventListener('click', handleSfxClick);
+
+      // 1. Kelompok Usia Anak (KB / TK A / TK B)
+      document.querySelectorAll('#levelGroup .level-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          DuoAudio.tap();
+          gameConfig.level = btn.dataset.value;
+
+          document.querySelectorAll('#levelGroup .level-btn').forEach(b => {
+            b.className = 'level-btn duo-btn duo-btn-white p-3.5 sm:p-4 text-left';
+          });
+
+          if (gameConfig.level === 'kb') {
+            btn.className = 'level-btn duo-btn duo-card-selected-green p-3.5 sm:p-4 text-left';
+          } else if (gameConfig.level === 'tka') {
+            btn.className = 'level-btn duo-btn duo-card-selected-blue p-3.5 sm:p-4 text-left';
+          } else {
+            btn.className = 'level-btn duo-btn duo-card-selected-purple p-3.5 sm:p-4 text-left';
+          }
+        });
+      });
+
+      // 2. Jenis Permainan Edukasi Buah & Angka
+      document.querySelectorAll('#gameTypeGroup .mode-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          DuoAudio.tap();
+          gameConfig.gameMode = btn.dataset.mode;
+
+          document.querySelectorAll('#gameTypeGroup .mode-card-btn').forEach(b => {
+            b.className = 'mode-card-btn duo-btn duo-btn-white p-3.5 text-left flex flex-col justify-between gap-1.5';
+          });
+
+          const themeMap = {
+            tebak: 'duo-card-selected-green',
+            cari: 'duo-card-selected-gold',
+            tambah_buah: 'duo-card-selected-green',
+            kurang_buah: 'duo-card-selected-orange',
+            angka: 'duo-card-selected-blue',
+            campuran: 'duo-card-selected-purple'
+          };
+          const selectedClass = themeMap[gameConfig.gameMode] || 'duo-card-selected-green';
+          btn.className = `mode-card-btn duo-btn ${selectedClass} p-3.5 text-left flex flex-col justify-between gap-1.5`;
+        });
+      });
+
+      // 3. Target Menang
+      document.querySelectorAll('#targetGroup .target-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          DuoAudio.tap();
+          gameConfig.targetSteps = parseInt(btn.dataset.value, 10);
+          document.querySelectorAll('#targetGroup .target-btn').forEach(b => {
+            b.className = 'target-btn duo-btn duo-btn-white py-3 px-2 font-extrabold text-xs sm:text-sm';
+          });
+          btn.className = 'target-btn duo-btn duo-card-selected-gold py-3 px-2 font-extrabold text-xs sm:text-sm';
+        });
+      });
+
+      // 4. Opsi Waktu
+      document.querySelectorAll('#timerGroup .timer-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          DuoAudio.tap();
+          gameConfig.timeLimit = parseInt(btn.dataset.value, 10);
+          document.querySelectorAll('#timerGroup .timer-btn').forEach(b => {
+            b.className = 'timer-btn duo-btn duo-btn-white py-3 px-2 font-extrabold text-xs sm:text-sm';
+          });
+          btn.className = 'timer-btn duo-btn duo-card-selected-green py-3 px-2 font-extrabold text-xs sm:text-sm';
+        });
+      });
+
+      // Mulai Bermain
+      document.getElementById('btnStartMatch').addEventListener('click', () => {
+        DuoAudio.tap();
+        beginMatch();
+      });
+
+      // Keluar dari Game ke Setup
+      document.getElementById('btnPauseSetup').addEventListener('click', () => {
+        DuoAudio.tap();
+        exitToSetup();
+      });
+
+      // Tombol Modal Kemenangan
+      document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        DuoAudio.tap();
+        document.getElementById('victoryModal').classList.add('hidden');
+        stopConfetti();
+        beginMatch();
+      });
+
+      document.getElementById('btnBackToSettings').addEventListener('click', () => {
+        DuoAudio.tap();
+        document.getElementById('victoryModal').classList.add('hidden');
+        stopConfetti();
+        exitToSetup();
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 7. MEMULAI & MENGATUR JALANNYA PERTANDINGAN
+     * =========================================================================
+     */
+    function beginMatch() {
+      const rName = document.getElementById('inputRedName').value.trim();
+      const bName = document.getElementById('inputBlueName').value.trim();
+      gameConfig.redName = rName || 'Tim Merah';
+      gameConfig.blueName = bName || 'Tim Biru';
+
+      gameState.active = true;
+      gameState.ropeSteps = 0;
+      gameState.springPos = 0;
+      gameState.springVel = 0;
+      gameState.redPullAnim = 0;
+      gameState.bluePullAnim = 0;
+      gameState.particles = [];
+      gameState.callouts = [];
+
+      ['red', 'blue'].forEach(side => {
+        const p = gameState.players[side];
+        if (p.lockTimeout) clearTimeout(p.lockTimeout);
+        p.pulls = 0;
+        p.correct = 0;
+        p.wrong = 0;
+        p.streak = 0;
+        p.maxStreak = 0;
+        p.totalTimeMs = 0;
+        p.locked = false;
+        p.countedClicks = 0;
+      });
+
+      DuoAudio.setBgmMode('match');
+
+      const levelLabels = { kb: 'KB (1–5)', tka: 'TK A (1–8)', tkb: 'TK B (1–10)' };
+      const modeLabels = {
+        tebak: 'TEBAK BUAH',
+        cari: 'CARI BUAH',
+        tambah_buah: 'TAMBAH BUAH (+)',
+        kurang_buah: 'KURANG BUAH (−)',
+        angka: 'ANGKA CERIA',
+        campuran: 'CAMPURAN SERU'
+      };
+      document.getElementById('hudModeBadge').textContent =
+        `${levelLabels[gameConfig.level]} • ${modeLabels[gameConfig.gameMode]}`;
+
+      document.getElementById('nameLabelRed').textContent = gameConfig.redName;
+      document.getElementById('nameLabelBlue').textContent = gameConfig.blueName;
+      document.getElementById('scoreValRed').textContent = '0';
+      document.getElementById('scoreValBlue').textContent = '0';
+      document.getElementById('streakBadgeRed').classList.add('hidden');
+      document.getElementById('streakBadgeBlue').classList.add('hidden');
+      document.getElementById('cooldownOverlayRed').classList.add('hidden');
+      document.getElementById('cooldownOverlayBlue').classList.add('hidden');
+
+      updateTopGaugeHUD();
+
+      renderChoiceGrid('red');
+      renderChoiceGrid('blue');
+
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+
+      resizeArenaCanvas();
+      nextQuestion('red');
+      nextQuestion('blue');
+
+      if (gameState.timerHandle) clearInterval(gameState.timerHandle);
+      const timerPill = document.getElementById('hudTimerPill');
+      const timerVal = document.getElementById('hudTimerValue');
+
+      if (gameConfig.timeLimit > 0) {
+        gameState.timeLeft = gameConfig.timeLimit;
+        timerPill.classList.remove('hidden');
+        timerVal.className = 'text-[#3C3C3C]';
+        timerVal.textContent = `${gameState.timeLeft}d`;
+
+        gameState.timerHandle = setInterval(() => {
+          if (!gameState.active) return;
+          gameState.timeLeft--;
+          timerVal.textContent = `${gameState.timeLeft}d`;
+
+          if (gameState.timeLeft <= 10 && gameState.timeLeft > 0) {
+            DuoAudio.tick();
+            DuoAudio.setBgmMode('tense');
+            timerVal.className = 'text-[#FF4B4B] animate-pulse';
+          }
+
+          if (gameState.timeLeft <= 0) {
+            clearInterval(gameState.timerHandle);
+            concludeByTimeout();
+          }
+        }, 1000);
+      } else {
+        timerPill.classList.add('hidden');
+      }
+    }
+
+    function exitToSetup() {
+      gameState.active = false;
+      if (gameState.timerHandle) clearInterval(gameState.timerHandle);
+      ['red', 'blue'].forEach(side => {
+        const p = gameState.players[side];
+        if (p.lockTimeout) clearTimeout(p.lockTimeout);
+      });
+      DuoAudio.setBgmMode('lobby');
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('setupScreen').classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 8. MEMBANGUN 4 KARTU JAWABAN ANGKA BESAR BERSIH (TANPA TITIK-TITIK)
+     * =========================================================================
+     */
+    function renderChoiceGrid(side) {
+      const mount = document.getElementById(side === 'red' ? 'controlsRed' : 'controlsBlue');
+      mount.innerHTML = '';
+
+      const grid = document.createElement('div');
+      grid.id = side === 'red' ? 'choiceGridRed' : 'choiceGridBlue';
+      grid.className = 'flex-1 grid grid-cols-2 grid-rows-2 gap-2 sm:gap-3.5 min-h-0';
+
+      const keyHints = side === 'red' ? ['Q', 'W', 'E', 'R'] : ['U', 'I', 'O', 'P'];
+      const badgeBg = side === 'red' ? 'bg-[#FFDFE0] text-[#EA2B2B]' : 'bg-[#DDF4FF] text-[#1899D6]';
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.tabIndex = -1;
+        btn.dataset.side = side;
+        btn.dataset.action = 'choice';
+        btn.dataset.index = String(i);
+        btn.className = 'duo-btn duo-btn-white relative flex items-center justify-center p-2';
+        btn.innerHTML = `
+          <span class="kbd-hint absolute top-2 left-2.5 px-2 py-0.5 rounded-lg text-xs font-black ${badgeBg}">
+            ${keyHints[i]}
+          </span>
+          <span class="choice-val font-black text-3xl sm:text-5xl lg:text-6xl text-[#3C3C3C] leading-none">-</span>
+        `;
+        grid.appendChild(btn);
+      }
+
+      mount.appendChild(grid);
+    }
+
+    function nextQuestion(side) {
+      const p = gameState.players[side];
+      const q = createPreschoolQuestion(gameConfig.level, gameConfig.gameMode);
+      p.question = q;
+      p.qStartMs = performance.now();
+      p.countedClicks = 0;
+
+      renderQuestionVisual(side, q);
+
+      const grid = document.getElementById(side === 'red' ? 'choiceGridRed' : 'choiceGridBlue');
+      if (grid) {
+        const btns = grid.querySelectorAll('button');
+        btns.forEach((btn, idx) => {
+          btn.querySelector('.choice-val').textContent = q.choices[idx];
+          btn.classList.remove('animate-duo-pop');
+          void btn.offsetWidth;
+          btn.classList.add('animate-duo-pop');
+        });
+      }
+    }
+
+    // Re-render ukuran buah otomatis jika layar diputar (portrait <-> landscape)
+    window.addEventListener('resize', () => {
+      resizeArenaCanvas();
+      if (gameState.active) {
+        if (gameState.players.red.question) renderQuestionVisual('red', gameState.players.red.question);
+        if (gameState.players.blue.question) renderQuestionVisual('blue', gameState.players.blue.question);
+      }
+    });
+
+    function showToast(side, text, colorClasses) {
+      const toast = document.getElementById(side === 'red' ? 'toastRed' : 'toastBlue');
+      toast.textContent = text;
+      toast.className = `absolute right-0 top-0 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-black text-[11px] sm:text-sm transition-opacity duration-150 shadow-xs pointer-events-none z-20 opacity-100 ${colorClasses}`;
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 650);
+    }
+
+    /**
+     * =========================================================================
+     * 9. ENGINE MULTI-TOUCH SEJATI + SENTUH BUAH BERHITUNG + KEYBOARD GANDA
+     * =========================================================================
+     */
+    const activeTouches = new Map();
+    let activeMouseBtn = null;
+    let lastTouchTime = 0;
+
+    function handleFruitTap(fruitEl) {
+      const side = fruitEl.dataset.fruitTap;
+      const p = gameState.players[side];
+      if (!p || p.locked) return;
+
+      DuoAudio.countFruit(p.countedClicks);
+      p.countedClicks++;
+
+      fruitEl.classList.add('is-counted');
+      fruitEl.classList.remove('animate-fruit-bounce');
+      void fruitEl.offsetWidth;
+      fruitEl.classList.add('animate-fruit-bounce');
+    }
+
+    function executeGameButtonAction(btn) {
+      if (!btn || !gameState.active) return;
+      const side = btn.dataset.side;
+      const action = btn.dataset.action;
+      if (!side || !action) return;
+
+      if (action === 'choice') {
+        onChoiceSelect(side, parseInt(btn.dataset.index, 10));
+      }
+    }
+
+    function flashButtonPress(btn) {
+      if (!btn) return;
+      btn.classList.add('is-pressed');
+      clearTimeout(btn._kbdPressTimer);
+      btn._kbdPressTimer = setTimeout(() => {
+        btn.classList.remove('is-pressed');
+      }, 115);
+    }
+
+    function syncPressedVisuals() {
+      const heldElements = new Set(activeTouches.values());
+      document.querySelectorAll('#gameScreen .duo-btn.is-pressed').forEach(el => {
+        if (!heldElements.has(el) && el !== activeMouseBtn && !el._kbdPressTimer) {
+          el.classList.remove('is-pressed');
+        }
+      });
+    }
+
+    function initMultiTouchEngine() {
+      const gameEl = document.getElementById('gameScreen');
+
+      gameEl.addEventListener('touchstart', e => {
+        lastTouchTime = performance.now();
+
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const touch = e.changedTouches[i];
+          const hitEl = document.elementFromPoint(touch.clientX, touch.clientY);
+
+          // Cek apakah anak menyentuh ikon buah untuk berhitung (1, 2, 3...)
+          const fruitEl = hitEl ? hitEl.closest('[data-fruit-tap]') : null;
+          if (fruitEl) {
+            handleFruitTap(fruitEl);
+            continue;
+          }
+
+          // Cek tombol pilihan angka jawaban
+          const targetBtn = hitEl ? hitEl.closest('[data-action]') : null;
+          if (targetBtn && !targetBtn.disabled) {
+            targetBtn.classList.add('is-pressed');
+            activeTouches.set(touch.identifier, targetBtn);
+            executeGameButtonAction(targetBtn);
+          }
+        }
+
+        e.preventDefault();
+      }, { passive: false });
+
+      gameEl.addEventListener('touchmove', e => {
+        lastTouchTime = performance.now();
+
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const touch = e.changedTouches[i];
+          const prevBtn = activeTouches.get(touch.identifier);
+          const hitEl = document.elementFromPoint(touch.clientX, touch.clientY);
+          const currBtn = hitEl ? hitEl.closest('[data-action]') : null;
+
+          if (prevBtn !== currBtn) {
+            if (currBtn && !currBtn.disabled) {
+              currBtn.classList.add('is-pressed');
+              activeTouches.set(touch.identifier, currBtn);
+            } else {
+              activeTouches.delete(touch.identifier);
+            }
+            if (prevBtn) {
+              let stillHeld = false;
+              activeTouches.forEach(v => {
+                if (v === prevBtn) stillHeld = true;
+              });
+              if (!stillHeld) prevBtn.classList.remove('is-pressed');
+            }
+          }
+        }
+
+        e.preventDefault();
+      }, { passive: false });
+
+      const releaseTouches = e => {
+        lastTouchTime = performance.now();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const touch = e.changedTouches[i];
+          const btn = activeTouches.get(touch.identifier);
+          activeTouches.delete(touch.identifier);
+          if (btn) {
+            let stillHeld = false;
+            activeTouches.forEach(v => {
+              if (v === btn) stillHeld = true;
+            });
+            if (!stillHeld) btn.classList.remove('is-pressed');
+          }
+        }
+        syncPressedVisuals();
+      };
+
+      gameEl.addEventListener('touchend', releaseTouches, { passive: false });
+      gameEl.addEventListener('touchcancel', releaseTouches, { passive: false });
+
+      // Dukungan Klik Mouse / Layar Sentuh Laptop
+      gameEl.addEventListener('mousedown', e => {
+        if (performance.now() - lastTouchTime < 650) return;
+        if (e.button !== 0) return;
+
+        const fruitEl = e.target.closest('[data-fruit-tap]');
+        if (fruitEl) {
+          handleFruitTap(fruitEl);
+          return;
+        }
+
+        const targetBtn = e.target.closest('[data-action]');
+        if (targetBtn && !targetBtn.disabled) {
+          activeMouseBtn = targetBtn;
+          targetBtn.classList.add('is-pressed');
+          executeGameButtonAction(targetBtn);
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (activeMouseBtn) {
+          activeMouseBtn.classList.remove('is-pressed');
+          activeMouseBtn = null;
+        }
+      });
+    }
+
+    function onChoiceSelect(side, index) {
+      if (!gameState.active) return;
+      const p = gameState.players[side];
+      if (p.locked || !p.question) return;
+
+      const picked = p.question.choices[index];
+      verifyAnswer(side, picked);
+    }
+
+    // Pintasan Keyboard Laptop Simultan (Q/W/E/R vs U/I/O/P)
+    window.addEventListener('keydown', e => {
+      if (!gameState.active || e.repeat) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+      const code = e.code;
+      const redMap = { KeyQ: 0, KeyW: 1, KeyE: 2, KeyR: 3, KeyA: 0, KeyS: 1, KeyD: 2, KeyF: 3 };
+      const blueMap = { KeyU: 0, KeyI: 1, KeyO: 2, KeyP: 3, KeyJ: 0, KeyK: 1, KeyL: 2, Semicolon: 3 };
+
+      if (code in redMap) {
+        e.preventDefault();
+        const idx = redMap[code];
+        const btn = document.querySelector(`#controlsRed [data-action="choice"][data-index="${idx}"]`);
+        flashButtonPress(btn);
+        onChoiceSelect('red', idx);
+      } else if (code in blueMap) {
+        e.preventDefault();
+        const idx = blueMap[code];
+        const btn = document.querySelector(`#controlsBlue [data-action="choice"][data-index="${idx}"]`);
+        flashButtonPress(btn);
+        onChoiceSelect('blue', idx);
+      }
+    });
+
+    function verifyAnswer(side, value) {
+      if (!gameState.active) return;
+      const p = gameState.players[side];
+      if (p.locked || !p.question) return;
+
+      const expected = p.question.answer;
+
+      if (value === expected) {
+        const dt = performance.now() - p.qStartMs;
+        p.totalTimeMs += dt;
+        p.correct++;
+        p.streak++;
+        if (p.streak > p.maxStreak) p.maxStreak = p.streak;
+
+        const hasStreakBoost = p.streak > 0 && p.streak % 3 === 0;
+        const pullPower = hasStreakBoost ? 1.5 : 1.0;
+        p.pulls += pullPower;
+
+        DuoAudio.correct(p.streak);
+        if (hasStreakBoost) {
+          DuoAudio.streakBoost();
+        }
+
+        document.getElementById(side === 'red' ? 'scoreValRed' : 'scoreValBlue').textContent = p.correct;
+        const badge = document.getElementById(side === 'red' ? 'streakBadgeRed' : 'streakBadgeBlue');
+        const countEl = document.getElementById(side === 'red' ? 'streakCountRed' : 'streakCountBlue');
+
+        if (p.streak >= 2) {
+          countEl.textContent = `${p.streak}x`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        showToast(
+          side,
+          hasStreakBoost ? '🔥 +1.5!' : 'Pintar! +1',
+          hasStreakBoost ? 'bg-[#FF9600] text-white' : 'bg-[#58CC02] text-white'
+        );
+
+        if (side === 'red') {
+          gameState.ropeSteps -= pullPower;
+          gameState.springVel -= 0.34 * pullPower;
+          gameState.redPullAnim = 1.0;
+          emitArenaBurst('red', hasStreakBoost);
+        } else {
+          gameState.ropeSteps += pullPower;
+          gameState.springVel += 0.34 * pullPower;
+          gameState.bluePullAnim = 1.0;
+          emitArenaBurst('blue', hasStreakBoost);
+        }
+
+        if (Math.abs(gameState.ropeSteps) >= gameConfig.targetSteps - 1.5) {
+          DuoAudio.setBgmMode('tense');
+        } else if (gameConfig.timeLimit === 0 || gameState.timeLeft > 10) {
+          DuoAudio.setBgmMode('match');
+        }
+
+        updateTopGaugeHUD();
+
+        if (Math.abs(gameState.ropeSteps) >= gameConfig.targetSteps) {
+          gameState.ropeSteps = side === 'red' ? -gameConfig.targetSteps : gameConfig.targetSteps;
+          concludeByLine(side);
+          return;
+        }
+
+        nextQuestion(side);
+      } else {
+        // Jawaban belum tepat -> semangat ramah anak 1,2 detik lalu coba lagi
+        p.wrong++;
+        p.streak = 0;
+        DuoAudio.gentleTryAgain();
+
+        const badge = document.getElementById(side === 'red' ? 'streakBadgeRed' : 'streakBadgeBlue');
+        badge.classList.add('hidden');
+
+        showToast(side, 'Coba Lagi!', 'bg-[#FFC800] text-[#3C3C3C]');
+        triggerGentleRetry(side);
+      }
+    }
+
+    function triggerGentleRetry(side) {
+      const p = gameState.players[side];
+      p.locked = true;
+
+      const qBox = document.getElementById(side === 'red' ? 'questionBoxRed' : 'questionBoxBlue');
+      const overlay = document.getElementById(side === 'red' ? 'cooldownOverlayRed' : 'cooldownOverlayBlue');
+      const bar = document.getElementById(side === 'red' ? 'cooldownBarRed' : 'cooldownBarBlue');
+
+      qBox.classList.remove('animate-duo-shake');
+      void qBox.offsetWidth;
+      qBox.classList.add('animate-duo-shake');
+
+      overlay.classList.remove('hidden');
+      bar.style.transition = 'none';
+      bar.style.width = '100%';
+      void bar.offsetWidth;
+      bar.style.transition = 'width 1200ms linear';
+      bar.style.width = '0%';
+
+      if (p.lockTimeout) clearTimeout(p.lockTimeout);
+      p.lockTimeout = setTimeout(() => {
+        p.locked = false;
+        overlay.classList.add('hidden');
+      }, 1200);
+    }
+
+    /**
+     * =========================================================================
+     * 10. UPDATE HUD PROGRESS & LAYAR PEMENANG
+     * =========================================================================
+     */
+    function updateTopGaugeHUD() {
+      const target = gameConfig.targetSteps;
+      const steps = gameState.ropeSteps;
+
+      const redProgress = steps < 0 ? Math.min(target, Math.abs(steps)) : 0;
+      const blueProgress = steps > 0 ? Math.min(target, steps) : 0;
+
+      const fmt = v => (Number.isInteger(v) ? v : v.toFixed(1));
+      document.getElementById('hudRedDistance').textContent = `${fmt(redProgress)}/${target}`;
+      document.getElementById('hudBlueDistance').textContent = `${fmt(blueProgress)}/${target}`;
+
+      const ratio = Math.max(-1, Math.min(1, steps / target));
+      const redPct = 50 - ratio * 50;
+      const bluePct = 100 - redPct;
+
+      document.getElementById('hudGaugeFillRed').style.width = `${redPct}%`;
+      document.getElementById('hudGaugeFillBlue').style.width = `${bluePct}%`;
+    }
+
+    function concludeByLine(winnerSide) {
+      gameState.active = false;
+      if (gameState.timerHandle) clearInterval(gameState.timerHandle);
+      DuoAudio.victory();
+
+      const winnerName = winnerSide === 'red' ? gameConfig.redName : gameConfig.blueName;
+      showVictoryModal({
+        winner: winnerSide,
+        headline: `${winnerName} Menang!`,
+        subtext: 'Hebat sekali! Berhasil menarik bendera melewati garis!'
+      });
+    }
+
+    function concludeByTimeout() {
+      gameState.active = false;
+      DuoAudio.victory();
+
+      const steps = gameState.ropeSteps;
+      if (Math.abs(steps) < 0.01) {
+        showVictoryModal({
+          winner: 'draw',
+          headline: 'Wah, Seri!',
+          subtext: 'Keduanya sama hebat dan kompak!'
+        });
+      } else if (steps < 0) {
+        showVictoryModal({
+          winner: 'red',
+          headline: `${gameConfig.redName} Menang!`,
+          subtext: 'Waktu selesai — Tim Merah unggul lebih jauh!'
+        });
+      } else {
+        showVictoryModal({
+          winner: 'blue',
+          headline: `${gameConfig.blueName} Menang!`,
+          subtext: 'Waktu selesai — Tim Biru unggul lebih jauh!'
+        });
+      }
+    }
+
+    function showVictoryModal({ winner, headline, subtext }) {
+      const r = gameState.players.red;
+      const b = gameState.players.blue;
+
+      const rTotal = r.correct + r.wrong;
+      const bTotal = b.correct + b.wrong;
+      const rAcc = rTotal > 0 ? Math.round((r.correct / rTotal) * 100) : 0;
+      const bAcc = bTotal > 0 ? Math.round((b.correct / bTotal) * 100) : 0;
+
+      document.getElementById('victoryHeadline').textContent = headline;
+      document.getElementById('victorySubtext').textContent = subtext;
+      document.getElementById('statColRed').textContent = gameConfig.redName;
+      document.getElementById('statColBlue').textContent = gameConfig.blueName;
+
+      const fmtPull = v => (Number.isInteger(v) ? v : v.toFixed(1));
+      document.getElementById('statPullRed').textContent = fmtPull(r.pulls);
+      document.getElementById('statPullBlue').textContent = fmtPull(b.pulls);
+      document.getElementById('statBenarRed').textContent = `${r.correct} / ${rTotal}`;
+      document.getElementById('statBenarBlue').textContent = `${b.correct} / ${bTotal}`;
+      document.getElementById('statAkurasiRed').textContent = `${rAcc}%`;
+      document.getElementById('statAkurasiBlue').textContent = `${bAcc}%`;
+      document.getElementById('statStreakRed').textContent = `${r.maxStreak}x`;
+      document.getElementById('statStreakBlue').textContent = `${b.maxStreak}x`;
+
+      const mascotMount = document.getElementById('winnerMascotContainer');
+      mascotMount.innerHTML = getMascotVictorySvg(winner);
+
+      document.getElementById('victoryModal').classList.remove('hidden');
+      startConfetti();
+    }
+
+    function getMascotVictorySvg(winner) {
+      if (winner === 'red') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <polygon points="32,20 38,6 50,16 62,6 68,20" fill="#FFC800" stroke="#997300" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="22,42 16,18 40,28" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+            <polygon points="78,42 84,18 60,28" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+            <ellipse cx="50" cy="58" rx="30" ry="26" fill="#FF4B4B" stroke="#7F1D1D" stroke-width="3.5"/>
+            <path d="M21 58 C29 58, 38 66, 50 83 C31 83, 21 72, 21 58 Z" fill="#FFFFFF"/>
+            <path d="M79 58 C71 58, 62 66, 50 83 C69 83, 79 72, 79 58 Z" fill="#FFFFFF"/>
+            <path d="M33 52 Q39 45 45 52" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M55 52 Q61 45 67 52" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="50" cy="65" rx="5" ry="3.5" fill="#2B2B2B"/>
+            <path d="M40 72 Q50 82 60 72 Z" fill="#EA2B2B" stroke="#2B2B2B" stroke-width="2.5"/>
+          </svg>
+        `;
+      } else if (winner === 'blue') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <polygon points="32,20 38,6 50,16 62,6 68,20" fill="#FFC800" stroke="#997300" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="26" cy="30" r="12" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="3.5"/>
+            <circle cx="74" cy="30" r="12" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="3.5"/>
+            <ellipse cx="50" cy="58" rx="30" ry="26" fill="#1CB0F6" stroke="#0C4A6E" stroke-width="3.5"/>
+            <ellipse cx="50" cy="66" rx="16" ry="12" fill="#E0F2FE"/>
+            <path d="M33 52 Q39 45 45 52" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M55 52 Q61 45 67 52" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="50" cy="61" rx="5.5" ry="3.8" fill="#0C4A6E"/>
+            <path d="M40 69 Q50 79 60 69 Z" fill="#1899D6" stroke="#0C4A6E" stroke-width="2.5"/>
+          </svg>
+        `;
+      } else {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="54" r="34" fill="#FFC800" stroke="#997300" stroke-width="4"/>
+            <polygon points="50,30 56,44 71,46 60,56 63,71 50,64 37,71 40,56 29,46 44,44" fill="#FFFFFF" stroke="#997300" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+        `;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 11. ARENA ANIMASI VEKTOR DUOLINGO (MASKOT FOXY VS BUBU + FISIKA PEGAS)
+     * =========================================================================
+     */
+    const arenaCanvas = document.getElementById('arenaCanvas');
+    const arenaCtx = arenaCanvas.getContext('2d');
+    let arenaW = 800;
+    let arenaH = 220;
+
+    function resizeArenaCanvas() {
+      const box = arenaCanvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      arenaW = Math.max(300, box.width);
+      arenaH = Math.max(150, box.height);
+      arenaCanvas.width = arenaW * dpr;
+      arenaCanvas.height = arenaH * dpr;
+      arenaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function emitArenaBurst(side, isSuperStreak) {
+      const centerX = arenaW / 2;
+      const trackHalf = Math.min(arenaW * 0.27, 230);
+      const flagX = centerX + gameState.springPos * trackHalf;
+      const groundY = arenaH * 0.80;
+
+      const count = isSuperStreak ? 22 : 12;
+      const baseX = side === 'red' ? flagX - 55 : flagX + 55;
+
+      for (let i = 0; i < count; i++) {
+        gameState.particles.push({
+          x: baseX + randRange(-18, 18),
+          y: groundY - randRange(4, 24),
+          vx: (side === 'red' ? 1 : -1) * (1.2 + Math.random() * 3.8),
+          vy: -1.5 - Math.random() * 3.6,
+          r: isSuperStreak ? 4 + Math.random() * 5 : 3 + Math.random() * 4,
+          alpha: 1.0,
+          color: isSuperStreak
+            ? (i % 2 === 0 ? '#FFC800' : '#FF9600')
+            : (side === 'red' ? '#FF9696' : '#84D8FF')
+        });
+      }
+
+      gameState.callouts.push({
+        text: isSuperStreak ? 'SUPER TARIKAN! 🔥' : 'TARIK!',
+        x: flagX,
+        y: groundY - 64,
+        vy: -1.1,
+        alpha: 1.0,
+        color: isSuperStreak ? '#FF9600' : (side === 'red' ? '#FF4B4B' : '#1CB0F6')
+      });
+    }
+
+    let lastFrameTime = performance.now();
+
+    function arenaRenderLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      const targetNorm = Math.max(-1, Math.min(1, gameState.ropeSteps / gameConfig.targetSteps));
+      const stiffness = 135;
+      const damping = 14;
+      const force = (targetNorm - gameState.springPos) * stiffness;
+      gameState.springVel = (gameState.springVel + force * dt) * Math.exp(-damping * dt);
+      gameState.springPos += gameState.springVel * dt;
+
+      gameState.redPullAnim = Math.max(0, gameState.redPullAnim - dt * 2.8);
+      gameState.bluePullAnim = Math.max(0, gameState.bluePullAnim - dt * 2.8);
+
+      const ctx = arenaCtx;
+      ctx.clearRect(0, 0, arenaW, arenaH);
+
+      const groundY = arenaH * 0.80;
+      const centerX = arenaW / 2;
+      const trackHalf = Math.min(arenaW * 0.27, 230);
+      const flagX = centerX + gameState.springPos * trackHalf;
+
+      drawSceneBackground(ctx, now, groundY);
+      drawArenaGround(ctx, groundY, centerX, trackHalf);
+
+      const ropeY = groundY - 28;
+      const leftAnchorX = flagX - Math.min(148, arenaW * 0.22);
+      const rightAnchorX = flagX + Math.min(148, arenaW * 0.22);
+
+      // Tali tambang
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#9A6B26';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(leftAnchorX - 18, ropeY);
+      ctx.lineTo(rightAnchorX + 18, ropeY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#F3C66F';
+      ctx.lineWidth = 5.5;
+      ctx.setLineDash([10, 7]);
+      ctx.lineDashOffset = -flagX * 0.6;
+      ctx.beginPath();
+      ctx.moveTo(leftAnchorX - 16, ropeY);
+      ctx.lineTo(rightAnchorX + 16, ropeY);
+      ctx.stroke();
+      ctx.restore();
+
+      const redAdvantage = -gameState.springPos;
+      const blueAdvantage = gameState.springPos;
+
+      drawFoxyMascot(ctx, leftAnchorX, groundY, ropeY, {
+        pullBoost: gameState.redPullAnim,
+        mood: redAdvantage > 0.28 ? 'winning' : redAdvantage < -0.35 ? 'panic' : 'focus',
+        time: now
+      });
+
+      drawBubuMascot(ctx, rightAnchorX, groundY, ropeY, {
+        pullBoost: gameState.bluePullAnim,
+        mood: blueAdvantage > 0.28 ? 'winning' : blueAdvantage < -0.35 ? 'panic' : 'focus',
+        time: now
+      });
+
+      // Bendera penanda tengah tali
+      ctx.save();
+      ctx.strokeStyle = '#3C3C3C';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(flagX, ropeY - 12);
+      ctx.lineTo(flagX, ropeY + 32);
+      ctx.stroke();
+
+      const wave = Math.sin(now / 130) * 3;
+      ctx.fillStyle = '#FFC800';
+      ctx.strokeStyle = '#997300';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(flagX, ropeY + 6);
+      ctx.lineTo(flagX + 22, ropeY + 13 + wave);
+      ctx.lineTo(flagX, ropeY + 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FF4B4B';
+      ctx.beginPath();
+      ctx.arc(flagX, ropeY, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      for (let i = gameState.particles.length - 1; i >= 0; i--) {
+        const pt = gameState.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.16;
+        pt.alpha -= dt * 1.7;
+        if (pt.alpha <= 0) {
+          gameState.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = pt.alpha;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i = gameState.callouts.length - 1; i >= 0; i--) {
+        const c = gameState.callouts[i];
+        c.y += c.vy;
+        c.alpha -= dt * 1.4;
+        if (c.alpha <= 0) {
+          gameState.callouts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = c.alpha;
+        ctx.font = '900 15px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.strokeText(c.text, c.x, c.y);
+        ctx.fillStyle = c.color;
+        ctx.fillText(c.text, c.x, c.y);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(arenaRenderLoop);
+    }
+
+    function drawSceneBackground(ctx, now, groundY) {
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, '#BCE8FF');
+      skyGrad.addColorStop(1, '#EBF8FF');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, arenaW, groundY);
+
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath();
+      ctx.arc(arenaW * 0.87, arenaH * 0.22, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      const drawCloud = (cx, cy, s) => {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 15 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 14 * s, cy - 4 * s, 18 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 30 * s, cy, 14 * s, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      const drift = (now * 0.012) % (arenaW + 160);
+      drawCloud(((arenaW * 0.2 + drift) % (arenaW + 120)) - 60, arenaH * 0.24, 0.9);
+      drawCloud(((arenaW * 0.62 + drift * 0.7) % (arenaW + 120)) - 60, arenaH * 0.17, 0.72);
+
+      ctx.fillStyle = '#B8F28A';
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.quadraticCurveTo(arenaW * 0.24, groundY - 42, arenaW * 0.52, groundY);
+      ctx.quadraticCurveTo(arenaW * 0.78, groundY - 34, arenaW, groundY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawArenaGround(ctx, groundY, centerX, trackHalf) {
+      ctx.fillStyle = '#58CC02';
+      ctx.fillRect(0, groundY, arenaW, arenaH - groundY);
+
+      ctx.fillStyle = '#58A700';
+      ctx.fillRect(0, groundY, arenaW, 5);
+
+      const leftLineX = centerX - trackHalf;
+      const rightLineX = centerX + trackHalf;
+
+      ctx.fillStyle = '#FF4B4B';
+      ctx.fillRect(leftLineX - 3, groundY - 4, 6, arenaH - groundY + 4);
+      ctx.beginPath();
+      ctx.moveTo(leftLineX, groundY - 4);
+      ctx.lineTo(leftLineX, groundY - 24);
+      ctx.lineTo(leftLineX - 15, groundY - 17);
+      ctx.lineTo(leftLineX, groundY - 10);
+      ctx.fill();
+
+      ctx.fillStyle = '#1CB0F6';
+      ctx.fillRect(rightLineX - 3, groundY - 4, 6, arenaH - groundY + 4);
+      ctx.beginPath();
+      ctx.moveTo(rightLineX, groundY - 4);
+      ctx.lineTo(rightLineX, groundY - 24);
+      ctx.lineTo(rightLineX + 15, groundY - 17);
+      ctx.lineTo(rightLineX, groundY - 10);
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(centerX, groundY);
+      ctx.lineTo(centerX, arenaH);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFoxyMascot(ctx, x, groundY, ropeY, { pullBoost, mood, time }) {
+      const leanAngle = -0.24 - pullBoost * 0.20 + Math.sin(time / 140) * 0.025;
+      const hopY = -pullBoost * 5;
+
+      ctx.save();
+      ctx.translate(x, groundY + hopY);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2 - hopY, 22, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#7F1D1D';
+      ctx.beginPath();
+      ctx.roundRect(-15, -11, 11, 11, 5);
+      ctx.roundRect(5, -9, 11, 9, 5);
+      ctx.fill();
+
+      ctx.rotate(leanAngle);
+
+      ctx.fillStyle = '#FF4B4B';
+      ctx.strokeStyle = '#7F1D1D';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, -20);
+      ctx.quadraticCurveTo(-34, -32, -30, -15);
+      ctx.quadraticCurveTo(-22, -9, -11, -15);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FF4B4B';
+      ctx.beginPath();
+      ctx.roundRect(-14, -39, 28, 28, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(2, -24, 7.5, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(0, -50);
+      ctx.beginPath();
+      ctx.moveTo(-12, -7);
+      ctx.lineTo(-15, -22);
+      ctx.lineTo(-3, -13);
+      ctx.closePath();
+      ctx.fillStyle = '#FF4B4B';
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(12, -7);
+      ctx.lineTo(15, -22);
+      ctx.lineTo(3, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 17, 14, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#FF4B4B';
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(4.5, 3.5, 10, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#2B2B2B';
+      ctx.beginPath();
+      ctx.arc(4.5, -2, mood === 'panic' ? 3.5 : 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#2B2B2B';
+      ctx.beginPath();
+      ctx.arc(13, 2, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#7F1D1D';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(13, -26, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawBubuMascot(ctx, x, groundY, ropeY, { pullBoost, mood, time }) {
+      const leanAngle = 0.24 + pullBoost * 0.20 - Math.sin(time / 140) * 0.025;
+      const hopY = -pullBoost * 5;
+
+      ctx.save();
+      ctx.translate(x, groundY + hopY);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2 - hopY, 23, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0C4A6E';
+      ctx.beginPath();
+      ctx.roundRect(4, -11, 11, 11, 5);
+      ctx.roundRect(-16, -9, 11, 9, 5);
+      ctx.fill();
+
+      ctx.rotate(leanAngle);
+
+      ctx.fillStyle = '#1CB0F6';
+      ctx.strokeStyle = '#0C4A6E';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(-15, -40, 30, 29, 13);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#E0F2FE';
+      ctx.beginPath();
+      ctx.ellipse(-2, -24, 8.5, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(0, -51);
+      ctx.fillStyle = '#1CB0F6';
+      ctx.beginPath();
+      ctx.arc(-12, -11, 6.5, 0, Math.PI * 2);
+      ctx.arc(12, -11, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#E0F2FE';
+      ctx.beginPath();
+      ctx.ellipse(-5.5, 3.5, 8.5, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#2B2B2B';
+      ctx.beginPath();
+      ctx.arc(-5.5, -2, mood === 'panic' ? 3.5 : 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0C4A6E';
+      ctx.beginPath();
+      ctx.arc(-12, 2, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#0C4A6E';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(-13, -26, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /**
+     * =========================================================================
+     * 12. ANIMASI KONFETI DUOLINGO PADA LAYAR KEMENANGAN
+     * =========================================================================
+     */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function startConfetti() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      confettiCanvas.width = window.innerWidth * dpr;
+      confettiCanvas.height = window.innerHeight * dpr;
+      confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = ['#58CC02', '#1CB0F6', '#FFC800', '#FF4B4B', '#CE82FF', '#FF9600'];
+      confettiPieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: -20 - Math.random() * window.innerHeight * 0.5,
+        w: 7 + Math.random() * 7,
+        h: 5 + Math.random() * 5,
+        vx: -2 + Math.random() * 4,
+        vy: 2.2 + Math.random() * 3.5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: -0.1 + Math.random() * 0.2,
+        color: colors[randRange(0, colors.length - 1)]
+      }));
+
+      const renderConfetti = () => {
+        confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        confettiPieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y > window.innerHeight + 20) {
+            p.y = -15;
+            p.x = Math.random() * window.innerWidth;
+          }
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(renderConfetti);
+      };
+
+      stopConfetti();
+      confettiAnimId = requestAnimationFrame(renderConfetti);
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+
+    /**
+     * =========================================================================
+     * 13. MODUL PWA & EKSPOR FILE GITHUB PAGES (IKON PNG, MANIFEST, SW.JS)
+     * =========================================================================
+     */
+    const DuoPWA = (() => {
+      let deferredPrompt = null;
+      let icon192Url = '';
+      let icon512Url = '';
+
+      function renderAppIconDataUrl(size) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const r = size * 0.22;
+
+        ctx.fillStyle = '#58CC02';
+        ctx.beginPath();
+        ctx.roundRect(0, 0, size, size, r);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.46, size * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#F3C66F';
+        ctx.lineWidth = size * 0.055;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.18, size * 0.62);
+        ctx.lineTo(size * 0.82, size * 0.62);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FF4B4B';
+        ctx.beginPath();
+        ctx.arc(size * 0.31, size * 0.43, size * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = size * 0.02;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+
+        ctx.fillStyle = '#1CB0F6';
+        ctx.beginPath();
+        ctx.arc(size * 0.69, size * 0.43, size * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFC800';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.50, size * 0.56);
+        ctx.lineTo(size * 0.50, size * 0.80);
+        ctx.lineTo(size * 0.64, size * 0.68);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `900 ${Math.round(size * 0.14)}px Nunito, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('1+2=3', size * 0.50, size * 0.24);
+
+        return c.toDataURL('image/png');
+      }
+
+      function buildManifestObject() {
+        const currentUrl = window.location.href.split('#')[0].split('?')[0];
+        const baseScope = currentUrl.endsWith('/')
+          ? currentUrl
+          : currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1);
+
+        return {
+          name: 'Tarik Tambang Buah & Angka — Game Edukasi TK & PAUD',
+          short_name: 'Tarik Tambang TK',
+          description: 'Game edukasi tarik tambang berhitung buah dan angka untuk 2 siswa TK & PAUD.',
+          start_url: currentUrl,
+          scope: baseScope,
+          display: 'standalone',
+          orientation: 'any',
+          background_color: '#F7F7F7',
+          theme_color: '#58CC02',
+          categories: ['education', 'games'],
+          icons: [
+            { src: icon192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+      }
+
+      function generateServiceWorkerSource() {
+        return `const CACHE_NAME = 'tarik-tambang-tk-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  event.respondWith(
+    caches.match(event.request).then(cached => cached || fetch(event.request))
+  );
+});
+`;
+      }
+
+      function triggerFileDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function selectInstallTab(tabKey) {
+        document.querySelectorAll('.install-tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabKey;
+          btn.className = active
+            ? 'install-tab-btn duo-btn duo-card-selected-blue py-2.5 px-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5'
+            : 'install-tab-btn duo-btn duo-btn-white py-2.5 px-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5';
+        });
+
+        document.getElementById('tabContentHp').classList.toggle('hidden', tabKey !== 'hp');
+        document.getElementById('tabContentLaptop').classList.toggle('hidden', tabKey !== 'laptop');
+        document.getElementById('tabContentGithub').classList.toggle('hidden', tabKey !== 'github');
+      }
+
+      async function promptNativeInstall() {
+        if (!deferredPrompt) return false;
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredPrompt = null;
+          document.getElementById('directInstallBanner').classList.add('hidden');
+          document.getElementById('installModal').classList.add('hidden');
+          return true;
+        }
+        return false;
+      }
+
+      function init() {
+        icon192Url = renderAppIconDataUrl(192);
+        icon512Url = renderAppIconDataUrl(512);
+
+        document.getElementById('appFavicon').href = icon192Url;
+        document.getElementById('appleTouchIcon').href = icon192Url;
+        document.getElementById('modalAppIconPreview').src = icon192Url;
+
+        const manifestObj = buildManifestObject();
+        const manifestBlob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
+        document.getElementById('dynamicManifest').href = URL.createObjectURL(manifestBlob);
+
+        const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        selectInstallTab(isMobileDevice ? 'hp' : 'laptop');
+
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        window.addEventListener('beforeinstallprompt', e => {
+          e.preventDefault();
+          deferredPrompt = e;
+
+          const navBtn = document.getElementById('btnInstallApp');
+          navBtn.className = 'duo-btn duo-btn-green h-10 px-2.5 sm:px-3.5 flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0';
+          document.getElementById('btnInstallAppLabel').textContent = 'Instal App';
+          document.getElementById('directInstallBanner').classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          document.getElementById('directInstallBanner').classList.add('hidden');
+          const navBtn = document.getElementById('btnInstallApp');
+          navBtn.className = 'duo-btn duo-card-selected-green h-10 px-2.5 sm:px-3.5 flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0';
+          document.getElementById('btnInstallAppLabel').textContent = 'Terpasang ✓';
+        });
+
+        document.getElementById('btnInstallApp').addEventListener('click', () => {
+          DuoAudio.tap();
+          document.getElementById('installModal').classList.remove('hidden');
+        });
+
+        document.getElementById('btnModalInstallNow').addEventListener('click', () => {
+          DuoAudio.tap();
+          promptNativeInstall();
+        });
+
+        document.getElementById('btnCloseInstallModal').addEventListener('click', () => {
+          DuoAudio.tap();
+          document.getElementById('installModal').classList.add('hidden');
+        });
+
+        document.getElementById('installModal').addEventListener('click', e => {
+          if (e.target.id === 'installModal') {
+            document.getElementById('installModal').classList.add('hidden');
+          }
+        });
+
+        document.querySelectorAll('.install-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            DuoAudio.tap();
+            selectInstallTab(btn.dataset.tab);
+          });
+        });
+
+        document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+          DuoAudio.tap();
+          const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          triggerFileDownload('index.html', fullHtml, 'text/html;charset=utf-8');
+        });
+
+        document.getElementById('btnDownloadManifest').addEventListener('click', () => {
+          DuoAudio.tap();
+          const staticManifest = {
+            name: 'Tarik Tambang Buah & Angka — Game Edukasi TK & PAUD',
+            short_name: 'Tarik Tambang TK',
+            description: 'Game edukasi tarik tambang berhitung buah dan angka untuk 2 siswa TK & PAUD.',
+            start_url: './index.html',
+            scope: './',
+            display: 'standalone',
+            background_color: '#F7F7F7',
+            theme_color: '#58CC02',
+            icons: [
+              { src: icon192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: icon512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          triggerFileDownload('manifest.json', JSON.stringify(staticManifest, null, 2), 'application/manifest+json');
+        });
+
+        document.getElementById('btnDownloadSw').addEventListener('click', () => {
+          DuoAudio.tap();
+          triggerFileDownload('sw.js', generateServiceWorkerSource(), 'application/javascript;charset=utf-8');
+        });
+      }
+
+      return { init };
+    })();
+
+    /**
+     * =========================================================================
+     * 14. INISIALISASI APLIKASI
+     * =========================================================================
+     */
+    window.onload = function () {
+      DuoPWA.init();
+      syncAudioButtonsUI();
+      DuoAudio.setBgmMode('lobby');
+      setupScreenEvents();
+      initMultiTouchEngine();
+      resizeArenaCanvas();
+      requestAnimationFrame(arenaRenderLoop);
+    };
+  </script>
+</body>
+</html>
